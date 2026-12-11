@@ -1,6 +1,10 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { Product } from '../models/product';
+import { Category } from '../models/category';
+import { ApiResult } from '../models/api-response';
 
 @Service()
 export class Produk {
@@ -9,11 +13,11 @@ export class Produk {
 
     defaultImage = "assets/image/default.png";
 
-    categories: any[] = [];
-    products: any[] = [];
+    categories: Category[] = [];
+    products: Product[] = [];
 
-    loadProducts(): Observable<any> {
-        return this.http.get("https://ubaya.fun/hybrid/160424205/products_get.php");
+    loadProducts(): Observable<ApiResult> {
+        return this.http.get<ApiResult>(environment.apiUrl + "products_get.php");
     }
 
     getProducts(keyword = ""): any[] {
@@ -23,7 +27,8 @@ export class Produk {
     }
 
     // based on produk form layout
-    addProduct(p_cat: string, p_name: string, p_url: string, p_net: string, p_brand: string, p_desc: string, p_stock: number, p_bprice: number, p_sprice: number) {
+    addProduct(p_cat: string, p_name: string, p_url: string, p_net: string, p_brand: string, p_desc: string, p_stock: number, p_bprice: number, p_sprice: number):
+    Observable<ApiResult> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('name', p_name);
@@ -37,10 +42,11 @@ export class Produk {
         body.set('sellPrice', p_sprice.toString());
         const urlEncodedData = body.toString();
 
-        return this.http.post("https://ubaya.fun/hybrid/160424205/products_add.php", urlEncodedData, { headers });
+        return this.http.post<ApiResult>(environment.apiUrl + "products_add.php", urlEncodedData, { headers });
     }
 
-    editProduct(p_id: string, p_cat: string, p_name: string, p_url: string, p_net: string, p_brand: string, p_desc: string, p_stock: number, p_bprice: number, p_sprice: number) {
+    updateProduct(p_id: string, p_cat: string, p_name: string, p_url: string, p_net: string, p_brand: string, p_desc: string, p_stock: number, p_bprice: number, p_sprice: number):
+    Observable<ApiResult> | ApiResult {
         const index = this.products.findIndex(p => p.id === p_id);
         if (index !== -1) {
             const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
@@ -57,9 +63,9 @@ export class Produk {
             body.set('sellPrice', p_sprice.toString());
             const urlEncodedData = body.toString();
 
-            return this.http.post("https://ubaya.fun/hybrid/160424205/products_update.php", urlEncodedData, { headers });
+            return this.http.post<ApiResult>(environment.apiUrl + "products_update.php", urlEncodedData, { headers });
         }
-        
+
         return ({
             result: "error",
             message: "produk tidak ditemukan."
