@@ -12,7 +12,7 @@ import { Keranjang } from '../../services/keranjang';
 })
 export class ProdukDetailPage implements OnInit {
 
-  id = "";
+  id = -1;
   product: any;
 
   defaultImage: string = "";
@@ -29,10 +29,10 @@ export class ProdukDetailPage implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      this.id = params['id'];
+      this.id = Number(params['id']);
       this.quantityToAdd = 0;
 
-      if (this.id !== undefined && this.id !== '') this.product = this.produk.searchProductByID(this.id);
+      if (!Number.isNaN(this.id) && this.id !== -1) this.product = this.produk.searchProductByID(this.id);
     });
 
     this.defaultImage = this.produk.defaultImage;
@@ -102,7 +102,7 @@ export class ProdukDetailPage implements OnInit {
 
   saveStockToAdd(product: any) {
     // find product, if exist add
-    this.produk.updateStock(product.id, this.stockToAdd);
+    this.produk.updateStock(product, this.stockToAdd);
 
     // reset temporary stock counter
     this.stockToAdd = 0;

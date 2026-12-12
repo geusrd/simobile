@@ -10,7 +10,7 @@ import { Produk } from '../../services/produk';
 })
 export class ProdukFormPage implements OnInit {
 
-  id: string = "";
+  id: number = -1;
   product: any;
 
   categories: any[] = [];
@@ -54,9 +54,9 @@ export class ProdukFormPage implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      this.id = params['id'];
+      this.id = Number(params['id']);
 
-      if (this.id !== undefined && this.id !== '') {
+      if (!Number.isNaN(this.id) && this.id !== -1) {
         this.product = this.produk.searchProductByID(this.id);
 
         this.newCategory = this.produk.getCategoryName(this.product.category);
@@ -143,8 +143,8 @@ export class ProdukFormPage implements OnInit {
     let buyPrice = Number(this.newBuyPrice);
     let sellPrice = Number(this.newSellPrice);
 
-    if (this.id !== undefined && this.id !== '') { // edit
-      this.produk.editProduct(this.id, category, this.newName, this.newURL, this.newNet, this.newBrand, this.newDescription, stock, buyPrice, sellPrice);
+    if (!Number.isNaN(this.id) && this.id !== -1) { // edit
+      this.produk.updateProduct(this.id, category, this.newName, this.newURL, this.newNet, this.newBrand, this.newDescription, stock, buyPrice, sellPrice);
     }
     else {
       this.produk.addProduct(category, this.newName, this.newURL, this.newNet, this.newBrand, this.newDescription, stock, buyPrice, sellPrice);

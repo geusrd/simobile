@@ -1,8 +1,9 @@
 // Interface object product is exportable to other files
 export interface Product {
-    id: string;
+    id: number;
     name: string;
     url: string;
+    net: string,
     description: string;
     category: string;
     brand: string;

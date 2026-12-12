@@ -5,7 +5,7 @@ extract($_POST);
 
 $arr = array();
 
-if (filter_var($id, FILTER_VALIDATE_INT) === false) {
+if (filter_var($id ?? null, FILTER_VALIDATE_INT) === false) {
     $arr = [
         "result" => "error",
         "message" => "id produk tidak valid."
@@ -26,9 +26,16 @@ $stmt = $conn->prepare($sql);
 $stmt->bind_param("ssssssiiii", $name, $url, $net, $desc, $cat, $brand, $stock, $buyPrice, $sellPrice, $id);
 
 if ($stmt->execute()) {
-    $arr = [
-        "result" => "success"
-    ];
+    if ($stmt->affected_rows > 0) {
+        $arr = [
+            "result" => "success"
+        ];
+    } else {
+        $arr = [
+            "result" => "error",
+            "message" => "produk tidak ditemukan."
+        ];
+    }
 } else {
     $arr = [
         "result" => "error",
@@ -40,4 +47,3 @@ echo json_encode($arr);
 
 $stmt->close();
 $conn->close();
-?>
