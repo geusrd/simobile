@@ -31,7 +31,7 @@ export class ProdukPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.products = this.produk.products;
+    this.products = this.produk.getProducts();
     this.defaultImage = this.produk.defaultImage;
   }
 

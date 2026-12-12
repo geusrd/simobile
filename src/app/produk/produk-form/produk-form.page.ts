@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../../services/produk';
+import { Product } from '../../models/product';
 
 @Component({
   selector: 'app-produk-form',
@@ -143,11 +144,24 @@ export class ProdukFormPage implements OnInit {
     let buyPrice = Number(this.newBuyPrice);
     let sellPrice = Number(this.newSellPrice);
 
+    const newProduct: Product = {
+      id: this.id,
+      name: this.newName,
+      url: this.newURL,
+      net: this.newNet,
+      description: this.newDescription,
+      category: category,
+      brand: this.newBrand,
+      stock: stock,
+      buyPrice: buyPrice,
+      sellPrice: sellPrice
+    }
+
     if (!Number.isNaN(this.id) && this.id !== -1) { // edit
-      this.produk.updateProduct(this.id, category, this.newName, this.newURL, this.newNet, this.newBrand, this.newDescription, stock, buyPrice, sellPrice);
+      this.produk.updateProduct(newProduct);
     }
     else {
-      this.produk.addProduct(category, this.newName, this.newURL, this.newNet, this.newBrand, this.newDescription, stock, buyPrice, sellPrice);
+      this.produk.addProduct(newProduct);
     }
 
     this.productSaved = true;
