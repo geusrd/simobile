@@ -22,8 +22,8 @@
 
   <ion-card>
     <ion-card-header>
-      <ion-card-title *ngIf="(this.id === undefined || this.id === '')">Tambah Produk</ion-card-title>
-      <ion-card-title *ngIf="(this.id !== undefined && this.id !== '')">Edit Produk</ion-card-title>
+      <ion-card-title *ngIf="isAdd">Tambah Produk</ion-card-title>
+      <ion-card-title *ngIf="!isAdd">Edit Produk</ion-card-title>
       <hr>
     </ion-card-header>
 

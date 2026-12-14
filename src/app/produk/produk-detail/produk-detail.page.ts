@@ -12,7 +12,7 @@ import { Keranjang } from '../../services/keranjang';
 })
 export class ProdukDetailPage implements OnInit {
 
-  id = -1;
+  id: number = -1;
   product: any;
 
   defaultImage: string = "";

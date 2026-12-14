@@ -18,6 +18,8 @@ export class ProdukFormPage implements OnInit {
 
   defaultImage: string = "";
 
+  isAdd: boolean = false;
+
   newCategory: string = "";
   newName: string = "";
   newURL: string = this.defaultImage;
@@ -56,6 +58,8 @@ export class ProdukFormPage implements OnInit {
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = Number(params['id']);
+
+      this.isAdd = Number.isNaN(this.id) || this.id === -1;
 
       if (!Number.isNaN(this.id) && this.id !== -1) {
         this.product = this.produk.searchProductByID(this.id);
