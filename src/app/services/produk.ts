@@ -30,6 +30,20 @@ export class Produk {
         );
     }
 
+    getImageURL(name: string) {
+        return environment.apiUrl + "images/" + name + ".png";
+    }
+
+    uploadImage(p_name: string, p_base64: string): Observable<ApiResult> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('name', p_name.toString());
+        body.set('base64', p_base64.toString());
+        const urlEncodedData = body.toString();
+
+        return this.http.post<ApiResult>("https://ubaya.fun/hybrid/160424205/image_upload.php", urlEncodedData, { headers });
+    }
+
     // based on produk form layout
     addProduct(product: Product): Observable<ApiResult> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });

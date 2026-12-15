@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../../services/produk';
 import { Product } from '../../models/product';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-produk-form',
@@ -30,6 +32,9 @@ export class ProdukFormPage implements OnInit {
   newBuyPrice: string = "";
   newSellPrice: string = "";
 
+  base64: any;
+  imageType: string = "URL";
+
   profit: number = 0;
 
   // warning
@@ -53,7 +58,12 @@ export class ProdukFormPage implements OnInit {
     }
   ];
 
-  constructor(private route: ActivatedRoute, private produk: Produk, private router: Router) { }
+  constructor(
+    private route: ActivatedRoute,
+    private produk: Produk,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -80,6 +90,18 @@ export class ProdukFormPage implements OnInit {
 
     this.categories = this.produk.categories;
     this.defaultImage = this.produk.defaultImage;
+  }
+
+  async captureImage() {
+    const image = await Camera.getPhoto({
+      quality: 50,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+    });
+
+    const base64Image = 'data:image/png;base64,' + image.base64String;
+    this.base64 = base64Image;
+    this.cdr.detectChanges;
   }
 
   formatPrice(price: number) {
@@ -143,6 +165,16 @@ export class ProdukFormPage implements OnInit {
       !this.stockValid || !this.buyPriceValid || !this.sellPriceValid
     ) return;
 
+    if (this.imageType == 'Camera') {
+      this.produk.uploadImage(this.newName, this.base64).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            this.newURL = this.produk.getImageURL(this.newName);
+          }
+        }
+      )
+    }
+
     let category = this.produk.getCategoryIDByName(this.newCategory);
     let stock = Number(this.newStock);
     let buyPrice = Number(this.newBuyPrice);
@@ -183,6 +215,9 @@ export class ProdukFormPage implements OnInit {
     this.newStock = "0";
     this.newBuyPrice = "";
     this.newSellPrice = "";
+
+    this.base64 = "";
+    this.imageType = "URL";
 
     this.categoryFilled = true;
     this.nameFilled = true;
