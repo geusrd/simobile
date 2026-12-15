@@ -4,7 +4,6 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    
     <ion-title>
       Riwayat Transaksi
     </ion-title>
@@ -18,22 +17,34 @@
     </ion-toolbar>
   </ion-header>
 
-  <!--Default display saat belum ada transaksi-->
-  <div class="empty-state" *ngIf="history.length === 0">
+  <!-- Loading state -->
+  <div class="ion-padding ion-text-center" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat riwayat transaksi...</p>
+  </div>
+
+  <!-- Error state -->
+  <div class="empty-state ion-padding ion-text-center" *ngIf="!isLoading && errorMessage">
+    <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
+    <p>{{ errorMessage }}</p>
+    <ion-button size="small" (click)="refresh()">Coba Lagi</ion-button>
+  </div>
+
+  <!-- Default display saat belum ada transaksi -->
+  <div class="empty-state" *ngIf="!isLoading && !errorMessage && history.length === 0">
     <ion-icon name="receipt-outline" size="large"></ion-icon>
     <p>Belum ada riwayat transaksi.</p>
   </div>
 
-  <!--List item transaksi-->
-  <ion-list *ngIf="history.length > 0">
+  <!-- List item transaksi -->
+  <ion-list *ngIf="!isLoading && !errorMessage && history.length > 0">
     <ion-item class="slide" button detail="true" *ngFor="let trx of history"
       [routerLink]="['/transaksi/transaksi-detail', trx.id]">
       <ion-label>
         <h2>Transaksi #{{ trx.id }}</h2>
-        <p>Tanggal: {{ trx.date }}</p>
+        <p>Tanggal: {{ formatDate(trx.date) }}</p>
         <p><strong>Total: Rp. {{ trx.total | number }}</strong></p>
       </ion-label>
     </ion-item>
   </ion-list>
-
 </ion-content>
