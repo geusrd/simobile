@@ -1,18 +1,36 @@
 import { Injectable } from '@angular/core';
-import { Produk } from './produk';
+import { Observable } from 'rxjs';
 import { Transaksi } from './transaksi';
+import { CartItem } from '../models/cart-item';
+import { ApiResult } from '../models/api-response';
 
 @Injectable({
   providedIn: 'root'
 })
 export class Keranjang {
 
-  cartItems: any[] = [];
+  private readonly STORAGE_KEY = 'simobile_cart';
+  cartItems: CartItem[] = [];
 
   constructor(
-    private produkService: Produk,
     private transaksiService: Transaksi
-  ) { }
+  ) { 
+    this.restoreCart();
+  }
+
+  //mulihin keranjang dari localStorage sewaktu apk dibuka
+  restoreCart() {
+    const storedValue = localStorage.getItem(this.STORAGE_KEY);
+    try {
+      this.cartItems = storedValue ? JSON.parse(storedValue) : [];
+    } catch {
+      this.cartItems = [];
+    }
+  }
+
+  private saveCart() {
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.cartItems));
+  }
 
   getProductPrice(product: any): number {
     return Number(product.sellPrice ?? product.hargaJual ?? 0);
@@ -22,7 +40,7 @@ export class Keranjang {
     return Number(product.stock ?? product.stok ?? 0);
   }
 
-  getCart(): any[] {
+  getCart(): CartItem[] {
     return this.cartItems;
   }
 
@@ -32,7 +50,7 @@ export class Keranjang {
       return { success: false, message: 'Stok produk habis' };
     }
 
-    const existingItem = this.cartItems.find(item => item.product.id === product.id);
+    const existingItem = this.cartItems.find(item => Number(item.product.id) === Number(product.id));
     const currentQtyInCart = existingItem ? existingItem.qty : 0;
     const price = this.getProductPrice(product);
 
@@ -51,11 +69,12 @@ export class Keranjang {
       });
     }
 
+    this.saveCart();
     return { success: true };
   }
 
   updateQuantity(productId: any, delta: number): { success: boolean; message?: string } {
-    const item = this.cartItems.find(i => i.product.id === productId);
+    const item = this.cartItems.find(i => Number(i.product.id) === Number(productId));
     if (!item) return { success: false, message: 'Item tidak ditemukan' };
 
     let newQty = item.qty + delta;
@@ -72,44 +91,29 @@ export class Keranjang {
 
     item.qty = newQty;
     item.subtotal = item.qty * price;
+    this.saveCart();
     return { success: true };
   }
 
   removeFromCart(productId: any) {
-    const index = this.cartItems.findIndex(item => item.product.id === productId);
+    const index = this.cartItems.findIndex(item => Number(item.product.id) === Number(productId));
     if (index !== -1) {
       this.cartItems.splice(index, 1);
+      this.saveCart();
     }
   }
 
   clearCart() {
     this.cartItems.length = 0;
+    localStorage.removeItem(this.STORAGE_KEY);
   }
 
   getTotalPrice(): number {
     return this.cartItems.reduce((sum, item) => sum + (item.subtotal || 0), 0);
   }
 
-  confirmTransaction(): any {
-    if (this.cartItems.length === 0) return null;
-
-    // 1. Potong stok produk di ProdukService
-    for (let i = 0; i < this.cartItems.length; i++) {
-      const item = this.cartItems[i];
-      // Cari index array berdasarkan ID produk
-      const index = this.produkService.products.findIndex(p => p.id === item.product.id);
-      if (index !== -1) {
-        this.produkService.updateStock(item.product.id, -item.qty);
-      }
-    }
-
-    // Simpan transaksi ke TransaksiService
-    const total = this.getTotalPrice();
-    const savedTx = this.transaksiService.saveTransaction(this.cartItems, total);
-
-    // Bersihkan keranjang di service
-    this.clearCart();
-
-    return savedTx;
+  //Kirim pesanan ke transactions_add.php
+  confirmTransaction(): Observable<ApiResult> {
+    return this.transaksiService.checkout(this.cartItems);
   }
 }

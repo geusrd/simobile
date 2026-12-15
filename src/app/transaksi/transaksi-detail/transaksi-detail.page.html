@@ -6,7 +6,6 @@
         <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-
     <ion-title>
       Detail Transaksi
     </ion-title>
@@ -14,63 +13,57 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">transaksi-detail</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <!--if transaction found-->
-  <div class="header-nota" *ngIf="transaction">
-    <h1>Transaksi #{{ transaction.id }}</h1>
-    <p>Tanggal: {{ transaction.date }}</p>
+  <!-- Loading state -->
+  <div class="ion-padding ion-text-center" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat detail struk...</p>
   </div>
 
-  <!--Daftar barang-->
-  <ion-list inset="true" *ngIf="transaction">
+  <!-- If transaction nya ketemu -->
+  <div class="header-nota" *ngIf="!isLoading && transaction">
+    <h1>Transaksi #{{ transaction.id }}</h1>
+    <p>Tanggal: {{ formatDate(transaction.date) }}</p>
+  </div>
+
+  <!-- Daftar barang (Nested JSON) -->
+  <ion-list inset="true" *ngIf="!isLoading && transaction">
     <div class="list-header">
       <strong>Daftar Barang</strong>
     </div>
 
     <ion-item *ngFor="let item of transaction.item">
       <ion-label>
-        <h3>{{ item.product?.name || item.name }}</h3>
-        <p>{{ item.qty ?? item.quantity }} x Rp. {{ (item.product?.sellPrice ?? item.price) | number }}</p>
+        <h3>{{ item.product.name }} ({{ item.product.net }})</h3>
+        <p>{{ item.qty }} x Rp. {{ item.product.sellPrice | number }}</p>
       </ion-label>
 
       <div class="item-subtotal">
-        Rp. {{ item.subtotal ?? ((item.qty ?? item.quantity) * (item.product?.sellPrice ?? item.price)) | number }}
+        Rp. {{ item.subtotal | number }}
       </div>
     </ion-item>
   </ion-list>
 
-  <!--Total all-->
-  <div class="price-total" *ngIf="transaction">
-    <div class="total-label">
-      Total
-    </div>
-
-    <div class="total-price">
-      Rp. {{ transaction.total | number }}
-    </div>
+  <!-- Total all -->
+  <div class="price-total" *ngIf="!isLoading && transaction">
+    <div class="total-label">Total</div>
+    <div class="total-price">Rp. {{ transaction.total | number }}</div>
   </div>
 
-  <!--Total Profit-->
-  <div class="price-total" *ngIf="transaction">
-    <div class="total-label">
-      Estimasi Keuntungan
-    </div>
-
-    <div class="total-price">
-      Rp. {{ getGrandProfit(transaction) | number }}
-    </div>
+  <!-- Total Profit -->
+  <div class="price-total" *ngIf="!isLoading && transaction">
+    <div class="total-label">Estimasi Keuntungan</div>
+    <div class="total-price">Rp. {{ getGrandProfit(transaction) | number }}</div>
   </div>
 
-  <!--transaction not found-->
-  <div class="empty-state" *ngIf="!transaction">
+  <!-- Transaction ga ketemu or error -->
+  <div class="empty-state" *ngIf="!isLoading && !transaction">
     <ion-icon name="receipt-outline" size="large"></ion-icon>
-    <p>Transaksi tidak ditemukan.</p>
+    <p>{{ errorMessage || 'Transaksi tidak ditemukan.' }}</p>
   </div>
-
 </ion-content>
