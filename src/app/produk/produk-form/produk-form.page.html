@@ -46,7 +46,8 @@
           <ion-label color="danger">Nama produk harus diisi!</ion-label>
         </ion-item>
         <ion-item>
-          <ion-radio-group [(ngModel)]="imageType">
+          <ion-label position="stacked">Sumber Gambar</ion-label>
+          <ion-radio-group [(ngModel)]="imageType" class="radio-row">
             <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
             <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
           </ion-radio-group>
@@ -56,7 +57,7 @@
             [(ngModel)]="newURL"></ion-input>
           <ion-img [src]="newURL || defaultImage" class="image-preview"></ion-img>
         </ion-item>
-        <ion-item *ngIf="imageType=='Camera'">
+        <ion-item *ngIf="imageType=='Camera'" class="row-flex">
           <ion-button (click)="captureImage()">Ambil Foto</ion-button>
           <ion-img [src]="base64 || defaultImage" class="image-preview"></ion-img>
         </ion-item>

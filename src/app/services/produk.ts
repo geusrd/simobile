@@ -30,8 +30,8 @@ export class Produk {
         );
     }
 
-    getImageURL(name: string) {
-        return environment.apiUrl + "images/" + name + ".png";
+    getImageURL(path: string) {
+        return environment.apiUrl + path;
     }
 
     uploadImage(p_id: number, p_name: string, p_base64: string): Observable<ApiResult> {
