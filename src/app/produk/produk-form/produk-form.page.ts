@@ -166,7 +166,7 @@ export class ProdukFormPage implements OnInit {
     ) return;
 
     if (this.imageType == 'Camera') {
-      this.produk.uploadImage(this.newName, this.base64).subscribe(
+      this.produk.uploadImage(this.id, this.newName, this.base64).subscribe(
         (response: any) => {
           if (response.result === 'success') {
             this.newURL = this.produk.getImageURL(this.newName);
