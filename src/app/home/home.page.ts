@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../services/transaksi';
 import { Profil } from '../services/profil';
+import { Transaction } from '../models/transaction';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -21,6 +22,9 @@ export class HomePage implements OnInit {
   produkTerlarisNama: string = '-';
   produkTerlarisDetail: string = 'Belum ada penjualan hari ini';
 
+  isLoading: boolean = false;
+  errorMessage: string = '';
+
   constructor(
     private transaksiService: Transaksi,
     private profilService: Profil,
@@ -37,12 +41,9 @@ export class HomePage implements OnInit {
   // luar Angular zone (mis. handler alert konfirmasi keranjang).
   ionViewWillEnter() {
     this.loadDashboard();
-    this.cdr.detectChanges();
   }
 
   ionViewDidEnter() {
-    this.loadDashboard();
-    this.cdr.detectChanges();
     this.zoomContainer();
     this.fadeText();
   }
@@ -56,12 +57,12 @@ export class HomePage implements OnInit {
     });
 
     animation
-    .duration(750)
-    .iterations(1)
-    .keyframes([
-      { offset: 0, transform: 'scale(0)', opacity: '0' },
-      { offset: 1, transform: 'scale(1)', opacity: '1' }
-    ]);
+      .duration(750)
+      .iterations(1)
+      .keyframes([
+        { offset: 0, transform: 'scale(0)', opacity: '0' },
+        { offset: 1, transform: 'scale(1)', opacity: '1' }
+      ]);
     animation.play();
   }
 
@@ -94,63 +95,76 @@ export class HomePage implements OnInit {
     // Tanggal hari ini (locale id-ID).
     const now = new Date();
     this.todayLabel = now.toLocaleDateString('id-ID', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
     });
-    const dayKey = now.toLocaleDateString('id-ID', {
-      day: 'numeric', month: 'long', year: 'numeric'
-    });
+    const todayWibKey = this.transaksiService.getDateKeyWIB(now);
 
-    // Filter transaksi hari ini berdasarkan awalan string tanggal
-    const todayTrx = this.transaksiService.getHistory()
-      .filter(t => (t.date || '').startsWith(dayKey));
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
 
-    this.jumlahTransaksi = todayTrx.length;
-    this.totalPenjualan = todayTrx.reduce((sum, t) => sum + Number(t.total || 0), 0);
+    this.transaksiService.getHistory().subscribe({
+      next: (allTransactions: Transaction[]) => {
+        const list = Array.isArray(allTransactions) ? allTransactions : [];
+        const todayTrx = list.filter(t => this.transaksiService.getDateKeyWIB(t.date) === todayWibKey);
 
-    let qtyTotal = 0;
-    let profitTotal = 0;
-    const qtyByProduct = new Map<string, { name: string; qty: number }>();
+        this.jumlahTransaksi = todayTrx.length;
+        this.totalPenjualan = todayTrx.reduce((sum, t) => sum + Number(t.total || 0), 0);
 
-    for (const trx of todayTrx) {
-      for (const item of (trx.item || [])) {
-        // Dukung dua bentuk item: baru {product, qty} dan lama {name, quantity}.
-        const name = item.product?.name || item.name || 'Produk';
-        const qty = Number(item.qty ?? item.quantity ?? 0);
-        qtyTotal += qty;
+        let qtyTotal = 0;
+        let profitTotal = 0;
+        const qtyByProduct = new Map<string, { name: string; qty: number }>();
 
-        // Profit = harga jual - harga beli
-        if (item.product && item.product.buyPrice != null) {
-          const sell = Number(item.product.sellPrice ?? 0);
-          const buy = Number(item.product.buyPrice ?? 0);
-          profitTotal += (sell - buy) * qty;
+        for (const trx of todayTrx) {
+          for (const item of (trx.item || [])) {
+            const idKey = item.product?.id || item.product?.name || 'unknown';
+            const name = item.product?.name || 'Produk';
+            const qty = Number(item.qty || 0);
+            const profitPerUnit = Number(item.product?.profit ?? (Number(item.product?.sellPrice || 0) - Number(item.product?.buyPrice || 0)));
+
+            qtyTotal += qty;
+            profitTotal += profitPerUnit * qty;
+
+            const prev = qtyByProduct.get(idKey);
+            qtyByProduct.set(idKey, { name, qty: (prev?.qty || 0) + qty });
+          }
         }
 
-        const prev = qtyByProduct.get(name);
-        qtyByProduct.set(name, { name, qty: (prev?.qty || 0) + qty });
-      }
-    }
+        this.barangTerjual = qtyTotal;
+        this.estimasiUntung = profitTotal;
 
-    this.barangTerjual = qtyTotal;
-    this.estimasiUntung = profitTotal;
+        let topName = '-';
+        let topQty = 0;
+        let hasTop = false;
+        for (const v of qtyByProduct.values()) {
+          if (!hasTop || v.qty > topQty) {
+            topName = v.name;
+            topQty = v.qty;
+            hasTop = true;
+          }
+        }
 
-    // produk terlaris = qty terbanyak terjual hari ini.
-    let topName = '-';
-    let topQty = 0;
-    let hasTop = false;
-    for (const v of qtyByProduct.values()) {
-      if (!hasTop || v.qty > topQty) {
-        topName = v.name;
-        topQty = v.qty;
-        hasTop = true;
+        if (hasTop) {
+          this.produkTerlarisNama = topName;
+          this.produkTerlarisDetail = `${topQty} pcs terjual hari ini`;
+        } else {
+          this.produkTerlarisNama = '-';
+          this.produkTerlarisDetail = 'Belum ada penjualan hari ini';
+        }
+
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat data dashboard dari server.';
+        this.cdr.detectChanges();
       }
-    }
-    if (hasTop) {
-      this.produkTerlarisNama = topName;
-      this.produkTerlarisDetail = `${topQty} pcs terjual hari ini`;
-    } else {
-      this.produkTerlarisNama = '-';
-      this.produkTerlarisDetail = 'Belum ada penjualan hari ini';
-    }
+    });
   }
 
   formatPrice(price: number) {

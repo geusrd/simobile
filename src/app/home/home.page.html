@@ -32,6 +32,15 @@
       </div>
     </div>
 
+    <!-- Loading / Error indicator -->
+    <div class="ion-padding ion-text-center" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    <div class="ion-padding ion-text-center" *ngIf="!isLoading && errorMessage">
+      <ion-text color="danger"><p>{{ errorMessage }}</p></ion-text>
+      <ion-button size="small" (click)="loadDashboard()">Muat Ulang</ion-button>
+    </div>
+
     <!--dashboard content-->
     <div class="content-dashboard">
       <!--card: total penjualan-->

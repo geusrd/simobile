@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../services/transaksi';
+import { Transaction } from '../models/transaction';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -10,7 +11,9 @@ import { AnimationController } from '@ionic/angular';
 })
 export class TransaksiPage implements OnInit {
 
-  history: any[] = [];
+  history: Transaction[] = [];
+  isLoading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private transaksi: Transaksi,
@@ -19,22 +22,19 @@ export class TransaksiPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    // get transaction history from service
-    this.history = [...this.transaksi.getHistory()];
+    this.refresh();
   }
 
-  // Refresh tiap halaman dibuka (pola yang sama dengan KeranjangPage),
-  // agar transaksi yang baru dikonfirmasi langsung muncul tanpa restart.
-  // Spread [...] membuat referensi array baru sehingga *ngFor pasti
-  // mendeteksi perubahan, dan detectChanges() memaksa render walau
-  // navigasi pemicunya berasal dari luar Angular zone (handler alert).
   ionViewWillEnter() {
     this.refresh();
   }
 
   ionViewDidEnter() {
-    this.refresh();
     this.slideItem();
+  }
+
+  formatDate(isoDate: string): string {
+    return this.transaksi.formatDateWIB(isoDate);
   }
 
   slideItem() {
@@ -46,17 +46,32 @@ export class TransaksiPage implements OnInit {
     });
 
     animation
-    .duration(500)
-    .iterations(1)
-    .keyframes([
-      { offset: 0, transform: 'translateY(-30px)', opacity: 0 },
-      { offset: 1, transform: 'translateY(0px)', opacity: 1 },
-    ]);
+      .duration(500)
+      .iterations(1)
+      .keyframes([
+        { offset: 0, transform: 'translateY(-30px)', opacity: 0 },
+        { offset: 1, transform: 'translateY(0px)', opacity: 1 },
+      ]);
     animation.play();
   }
 
-  private refresh() {
-    this.history = [...this.transaksi.getHistory()];
-    this.cdr.detectChanges();
+  refresh() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.transaksi.getHistory().subscribe({
+      next: (data) => {
+        this.history = Array.isArray(data) ? data : [];
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        this.slideItem();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat riwayat transaksi dari server.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

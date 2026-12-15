@@ -10,27 +10,20 @@
 <ion-content [fullscreen]="true">
   <!-- SEARCH BAR -->
   <div class="search-container">
-    <ion-searchbar 
-      [(ngModel)]="searchKeyword" 
-      (ionInput)="onSearchChange()" 
-      placeholder="Cari Barang untuk Ditambahkan"
-      search-icon="search-outline"
-      show-clear-button="always">
+    <ion-searchbar [(ngModel)]="searchKeyword" (ionInput)="onSearchChange()" placeholder="Cari Barang untuk Ditambahkan"
+      search-icon="search-outline" show-clear-button="always">
     </ion-searchbar>
 
     <!-- HASIL PENCARIAN -->
     <div class="search-results-list" *ngIf="hasSearched">
       <ion-list lines="full" *ngIf="searchResults.length > 0">
-        <ion-item 
-          button 
-          *ngFor="let product of searchResults" 
-          (click)="selectSearchResult(product)"
+        <ion-item button *ngFor="let product of searchResults" (click)="selectSearchResult(product)"
           [disabled]="(product.stock ?? product.stok) <= 0">
-          
+
           <ion-label>
             <h2>{{ product.name || product.nama }}</h2>
           </ion-label>
-          
+
           <ion-note slot="end" color="dark" class="search-item-spec">
             {{ formatPrice(product.sellPrice || product.hargaJual) }} - stok: {{ product.stock ?? product.stok }}
           </ion-note>
@@ -55,14 +48,14 @@
       <ion-item-sliding *ngFor="let item of cartItems">
         <ion-item class="cart-item-row" lines="none">
           <div class="cart-item-wrapper">
-            
+
             <!-- INFORMASI PRODUK -->
             <div class="item-info">
               <h2 class="item-title">{{ item.product.name || item.product.nama }}</h2>
               <p class="item-detail">Harga: {{ formatPrice(item.product.sellPrice || item.product.hargaJual) }}</p>
               <p class="item-detail">Stok tersedia: {{ item.product.stock ?? item.product.stok }}</p>
               <p class="item-subtotal">Subtotal: {{ formatPrice(item.subtotal) }}</p>
-              
+
               <!-- TOMBOL HAPUS ITEM (TEMPAT SAMPAH) -->
               <ion-button fill="clear" color="danger" class="btn-delete-item" (click)="removeItem(item.product.id)">
                 <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
@@ -71,22 +64,14 @@
 
             <!-- KONTROL (+ / -) -->
             <div class="item-qty-control">
-              <ion-button 
-                fill="clear" 
-                size="small" 
-                color="success" 
-                (click)="decreaseQty(item)"
+              <ion-button fill="clear" size="small" color="success" (click)="decreaseQty(item)"
                 [disabled]="(item.qty || 1) <= 1">
                 <ion-icon name="remove-circle-outline" slot="icon-only"></ion-icon>
               </ion-button>
 
               <span class="qty-text">{{ getQuantity(item) }}</span>
 
-              <ion-button 
-                fill="clear" 
-                size="small" 
-                color="success" 
-                (click)="increaseQty(item)"
+              <ion-button fill="clear" size="small" color="success" (click)="increaseQty(item)"
                 [disabled]="(item.qty || 1) >= (item.product.stock ?? item.product.stok)">
                 <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
               </ion-button>
@@ -114,23 +99,14 @@
   </div>
 
   <div class="action-buttons ion-padding-horizontal ion-padding-bottom">
-    <ion-button 
-      expand="block" 
-      color="success" 
-      class="btn-konfirmasi"
-      [disabled]="cartItems.length === 0"
-      (click)="confirmTransaction()">
+    <ion-button expand="block" color="success" class="btn-konfirmasi"
+      [disabled]="cartItems.length === 0 || isSubmitting" (click)="confirmTransaction()">
       <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
-      KONFIRMASI TRANSAKSI
+      {{ isSubmitting ? 'MEMPROSES...' : 'KONFIRMASI TRANSAKSI' }}
     </ion-button>
 
-    <ion-button 
-      expand="block" 
-      fill="outline" 
-      color="medium" 
-      class="btn-batal"
-      [disabled]="cartItems.length === 0"
-      (click)="cancelTransaction()">
+    <ion-button expand="block" fill="outline" color="medium" class="btn-batal"
+      [disabled]="cartItems.length === 0 || isSubmitting" (click)="cancelTransaction()">
       <ion-icon name="close-circle-outline" slot="start"></ion-icon>
       BATAL TRANSAKSI
     </ion-button>

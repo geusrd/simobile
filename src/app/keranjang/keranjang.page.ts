@@ -16,6 +16,7 @@ export class KeranjangPage implements OnInit {
   searchKeyword: string = '';
   searchResults: any[] = [];
   hasSearched: boolean = false;
+  isSubmitting: boolean = false;
 
   constructor(
     public cartService: Keranjang,
@@ -39,7 +40,34 @@ export class KeranjangPage implements OnInit {
 
   ionViewWillEnter() {
     this.resetPage();
+    this.syncProductsFromServer();
     this.cdr.detectChanges();
+  }
+
+  //untuk sinkronisasi data produk terbaru dari server ke cart, terutama stok dan harga jual
+  private syncProductsFromServer() {
+    this.produkService.loadProducts().subscribe({
+      next: (res: any) => {
+        if (Array.isArray(res)) {
+          this.produkService.products = res;
+        } else if (res && Array.isArray(res.data)) {
+          this.produkService.products = res.data;
+        }
+        //sinkronin stok trbaru server ke item yg disimpen di cart
+        for (const item of this.cartService.cartItems) {
+          const fresh = this.produkService.products.find(p => Number(p.id) === Number(item.product.id));
+          if (fresh) {
+            item.product.stock = fresh.stock; //stok
+            item.product.sellPrice = fresh.sellPrice; //harga jual
+            item.subtotal = item.qty * Number(fresh.sellPrice); //subtotal baru
+          }
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        //dalam keadaan offline, tetap pake daftar produk yang ada di memory/cache
+      }
+    });
   }
 
   ionViewDidEnter() {
@@ -118,7 +146,7 @@ export class KeranjangPage implements OnInit {
   }
 
   async cancelTransaction() {
-    if (this.cartItems.length === 0) return;
+    if (this.cartItems.length === 0 || this.isSubmitting) return;
 
     const alert = await this.alertController.create({
       header: 'Konfirmasi Batal',
@@ -146,7 +174,12 @@ export class KeranjangPage implements OnInit {
   }
 
   async confirmTransaction() {
-    if (this.cartItems.length === 0) return;
+    if (this.cartItems.length === 0 || this.isSubmitting) return;
+
+    if (!navigator.onLine) {
+      this.showToast('Checkout hanya dapat dilakukan saat online.', 'danger');
+      return;
+    }
 
     const alert = await this.alertController.create({
       header: 'Konfirmasi Transaksi',
@@ -161,16 +194,7 @@ export class KeranjangPage implements OnInit {
             // tanpa ini, halaman Riwayat/Dashboard tujuan kadang
             // tidak langsung terupdate setelah konfirmasi.
             this.ngZone.run(() => {
-              const savedTx = this.cartService.confirmTransaction();
-              if (savedTx) {
-                // Reset state pencarian kembali ke mode default
-                this.resetPage();
-
-                this.showToast(`Transaksi ${savedTx.id} berhasil dikonfirmasi!`, 'success');
-
-                // Pindah ke riwayat transaksi
-                this.router.navigate(['/transaksi']);
-              }
+              this.processCheckout();
             });
           }
         }
@@ -179,10 +203,40 @@ export class KeranjangPage implements OnInit {
     await alert.present();
   }
 
+  //untuk proses checkout, kirim data ke server, hapus cart lokal kla sukses
+  private processCheckout() {
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    this.cartService.confirmTransaction().subscribe({
+      next: (response) => {
+        this.isSubmitting = false;
+        if (response && response.result === 'success') {
+          this.cartService.clearCart();
+          this.resetPage();
+          this.syncProductsFromServer();
+          this.showToast(`Transaksi #${response.id} berhasil disimpan!`, 'success');
+          this.cdr.markForCheck();
+          this.router.navigate(['/transaksi']);
+        } else {
+          //jangan ngehapus cart kl gagal
+          this.showToast(response?.message || 'Gagal memproses transaksi', 'danger');
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        // jangan ngehapus cart kl error jaringan/server
+        this.isSubmitting = false;
+        this.showToast('Gagal terhubung ke server. Keranjang tetap tersimpan.', 'danger');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   private async showToast(message: string, color: string = 'dark') {
     const toast = await this.toastController.create({
       message: message,
-      duration: 1800,
+      duration: 2200,
       color: color,
       position: 'bottom'
     });
