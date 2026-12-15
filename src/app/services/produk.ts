@@ -41,7 +41,7 @@ export class Produk {
         body.set('base64', p_base64.toString());
         const urlEncodedData = body.toString();
 
-        return this.http.post<ApiResult>("https://ubaya.fun/hybrid/160424205/image_upload.php", urlEncodedData, { headers });
+        return this.http.post<ApiResult>(environment.apiUrl + "image_upload.php", urlEncodedData, { headers });
     }
 
     // based on produk form layout
