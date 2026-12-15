@@ -26,20 +26,14 @@ $stmt = $conn->prepare($sql);
 $stmt->bind_param("ssssssiiii", $name, $url, $net, $desc, $cat, $brand, $stock, $buyPrice, $sellPrice, $id);
 
 if ($stmt->execute()) {
-    if ($stmt->affected_rows > 0) {
-        $arr = [
-            "result" => "success"
-        ];
-    } else {
-        $arr = [
-            "result" => "error",
-            "message" => "produk tidak ditemukan."
-        ];
-    }
+    $arr = [
+        "result" => "success",
+	"id" => $id
+    ];
 } else {
     $arr = [
         "result" => "error",
-        "message" => "gagal mengubah data produk."
+        "message" => "gagal mengubah data produk: " . $stmt->error
     ];
 }
 
@@ -47,3 +41,4 @@ echo json_encode($arr);
 
 $stmt->close();
 $conn->close();
+?>

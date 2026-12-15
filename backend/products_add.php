@@ -15,12 +15,13 @@ $arr = array();
 
 if ($stmt->execute()) {
     $arr = [
-        "result" => "success"
+        "result" => "success",
+	"id" => $stmt->insert_id
     ];
 } else {
     $arr = [
         "result" => "error",
-        "message" => "gagal menyimpan data produk baru."
+        "message" => "gagal menyimpan data produk baru: " . $stmt->error
     ];
 }
 
