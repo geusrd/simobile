@@ -3,7 +3,6 @@ import { Produk } from './services/produk';
 import { Product } from './models/product';
 import { Category } from './models/category';
 import { interval, Subscription } from 'rxjs';
-import { Network } from '@capacitor/network';
 
 @Component({
   selector: 'app-root',
@@ -26,11 +25,8 @@ export class AppComponent {
     this.loadData();
 
     this.refreshSubscription = interval(60000).subscribe(async () => {
-      const status = await Network.getStatus();
-
-      if (status.connected) {
-        this.loadData();
-      }
+      console.log("reload data.");
+      this.loadData();
     });
   }
 
@@ -44,7 +40,7 @@ export class AppComponent {
       error: (err) => {
         console.log("load categories list failed: " + err);
       }
-  });
+    });
 
     this.produk.loadProducts().subscribe({
       next: (response) => {

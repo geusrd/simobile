@@ -53,7 +53,19 @@ export class ProdukFormPage implements OnInit {
       text: 'OK',
       handler: () => {
         this.productSaved = false;
-        this.router.navigate(['/produk']);
+        this.produk.loadProducts().subscribe({
+          next: (response) => {
+            if (response.result === "success") {
+              this.produk.products = response.data as Product[];
+            }
+          },
+          error: (err) => {
+            console.log("load products list failed: " + err);
+          },
+          complete: () => {
+            this.router.navigate(['/produk']);
+          }
+        });
       }
     }
   ];
