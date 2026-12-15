@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Product } from '../models/product';
 import { Category } from '../models/category';
@@ -62,7 +62,7 @@ export class Produk {
         return this.http.post<ApiResult>(environment.apiUrl + "products_add.php", urlEncodedData, { headers });
     }
 
-    updateProduct(product: Product): Observable<ApiResult> | ApiResult {
+    updateProduct(product: Product): Observable<ApiResult> {
         const index = this.products.findIndex(p => p.id === product.id);
         if (index !== -1) {
             const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
@@ -82,13 +82,13 @@ export class Produk {
             return this.http.post<ApiResult>(environment.apiUrl + "products_update.php", urlEncodedData, { headers });
         }
 
-        return ({
+        return of({
             result: "error",
             message: "produk tidak ditemukan."
         });
     }
 
-    deleteProduct(product: Product): Observable<ApiResult> | ApiResult {
+    deleteProduct(product: Product): Observable<ApiResult> {
         const index = this.products.findIndex(p => p.id === product.id);
         if (index !== -1) {
             const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
@@ -99,7 +99,7 @@ export class Produk {
             return this.http.post<ApiResult>(environment.apiUrl + "products_delete.php", urlEncodedData, { headers });
         }
 
-        return ({
+        return of({
             result: "error",
             message: "produk tidak ditemukan."
         });
@@ -125,7 +125,7 @@ export class Produk {
     }
 
     // can add or subtract, for subtract use negative amount
-    updateStock(product: Product, quantity: number): Observable<ApiResult> | ApiResult {
+    updateStock(product: Product, quantity: number): Observable<ApiResult> {
         const index = this.products.findIndex(p => p.id === product.id);
         if (index !== -1) {
             product.stock += quantity;
@@ -139,7 +139,7 @@ export class Produk {
             return this.http.post<ApiResult>(environment.apiUrl + "products_update_stock.php", urlEncodedData, { headers });
         }
 
-        return ({
+        return of({
             result: "error",
             message: "produk tidak ditemukan."
         });

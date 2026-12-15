@@ -101,7 +101,7 @@ export class ProdukFormPage implements OnInit {
 
     const base64Image = 'data:image/png;base64,' + image.base64String;
     this.base64 = base64Image;
-    this.cdr.detectChanges;
+    this.cdr.detectChanges();
   }
 
   formatPrice(price: number) {
@@ -170,11 +170,16 @@ export class ProdukFormPage implements OnInit {
         (response: any) => {
           if (response.result === 'success') {
             this.newURL = this.produk.getImageURL(this.newName);
+            this.saveProduct();
+          } else {
+            console.log(response.message);
           }
         }
       )
-    }
+    } else this.saveProduct();
+  }
 
+  saveProduct() {
     let category = this.produk.getCategoryIDByName(this.newCategory);
     let stock = Number(this.newStock);
     let buyPrice = Number(this.newBuyPrice);
@@ -194,15 +199,31 @@ export class ProdukFormPage implements OnInit {
     }
 
     if (!Number.isNaN(this.id) && this.id !== -1) { // edit
-      this.produk.updateProduct(newProduct);
+      this.produk.updateProduct(newProduct).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            this.productSaved = true;
+            this.cdr.detectChanges();
+            this.clearData();
+          } else {
+            console.log(response.message)
+          }
+        }
+      );
     }
     else {
-      this.produk.addProduct(newProduct);
+      this.produk.addProduct(newProduct).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            this.productSaved = true;
+            this.cdr.detectChanges();
+            this.clearData();
+          } else {
+            console.log(response.message)
+          }
+        }
+      );
     }
-
-    this.productSaved = true;
-
-    this.clearData();
   }
 
   clearData() {
