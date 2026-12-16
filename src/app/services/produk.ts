@@ -30,14 +30,14 @@ export class Produk {
         );
     }
 
-    getImageURL(name: string) {
-        return environment.apiUrl + "images/" + name + ".png";
+    getImageURL(path: string) {
+        return environment.apiUrl + path;
     }
 
-    uploadImage(p_name: string, p_base64: string): Observable<ApiResult> {
+    uploadImage(p_id: number, p_name: string, p_base64: string): Observable<ApiResult> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
-        body.set('name', p_name.toString());
+        body.set('name', p_id.toString() + p_name);
         body.set('base64', p_base64.toString());
         const urlEncodedData = body.toString();
 

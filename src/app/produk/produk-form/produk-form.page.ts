@@ -53,7 +53,19 @@ export class ProdukFormPage implements OnInit {
       text: 'OK',
       handler: () => {
         this.productSaved = false;
-        this.router.navigate(['/produk']);
+        this.produk.loadProducts().subscribe({
+          next: (response) => {
+            if (response.result === "success") {
+              this.produk.products = response.data as Product[];
+            }
+          },
+          error: (err) => {
+            console.log("load products list failed: " + err);
+          },
+          complete: () => {
+            this.router.navigate(['/produk']);
+          }
+        });
       }
     }
   ];
@@ -165,21 +177,6 @@ export class ProdukFormPage implements OnInit {
       !this.stockValid || !this.buyPriceValid || !this.sellPriceValid
     ) return;
 
-    if (this.imageType == 'Camera') {
-      this.produk.uploadImage(this.newName, this.base64).subscribe(
-        (response: any) => {
-          if (response.result === 'success') {
-            this.newURL = this.produk.getImageURL(this.newName);
-            this.saveProduct();
-          } else {
-            console.log(response.message);
-          }
-        }
-      )
-    } else this.saveProduct();
-  }
-
-  saveProduct() {
     let category = this.produk.getCategoryIDByName(this.newCategory);
     let stock = Number(this.newStock);
     let buyPrice = Number(this.newBuyPrice);
@@ -202,28 +199,62 @@ export class ProdukFormPage implements OnInit {
       this.produk.updateProduct(newProduct).subscribe(
         (response: any) => {
           if (response.result === 'success') {
-            this.productSaved = true;
-            this.cdr.detectChanges();
-            this.clearData();
+            if (this.imageType == 'Camera') {
+              this.uploadImage(this.id);
+            } else this.finishSave();
           } else {
             console.log(response.message)
           }
         }
       );
-    }
-    else {
+    } else {
       this.produk.addProduct(newProduct).subscribe(
         (response: any) => {
           if (response.result === 'success') {
-            this.productSaved = true;
-            this.cdr.detectChanges();
-            this.clearData();
+            if (this.imageType == 'Camera') {
+              const id = Number(response.id);
+              this.uploadImage(id);
+            } else this.finishSave();
           } else {
             console.log(response.message)
           }
         }
       );
     }
+  }
+
+  uploadImage(id: number) {
+    this.produk.uploadImage(id, this.newName, this.base64).subscribe(
+      (response: any) => {
+        if (response.result === 'success') {
+          this.newURL = this.produk.getImageURL(response.url);
+
+          const product = {
+            ...this.produk.searchProductByID(id),
+            url: this.newURL
+          };
+
+          this.produk.updateProduct(product).subscribe(
+            (updateResponse) => {
+              if (updateResponse.result !== 'success') {
+                console.log(updateResponse.message);
+              }
+
+              this.finishSave();
+            }
+          )
+        } else {
+          console.log(response.message);
+          this.finishSave();
+        }
+      }
+    )
+  }
+
+  finishSave() {
+    this.productSaved = true;
+    this.cdr.detectChanges();
+    this.clearData();
   }
 
   clearData() {

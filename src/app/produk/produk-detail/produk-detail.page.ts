@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { Produk } from '../../services/produk';
+import { Product } from '../../models/product';
 import { Keranjang } from '../../services/keranjang';
+import { AlertController } from '@ionic/angular/lazy';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-produk-detail',
@@ -20,11 +23,36 @@ export class ProdukDetailPage implements OnInit {
   stockToAdd: number = 0;
   quantityToAdd = 0;
 
+  productDeleted: boolean = false;
+  alertButtons = [
+    {
+      text: 'OK',
+      handler: () => {
+        this.productDeleted = false;
+        this.produk.loadProducts().subscribe({
+          next: (response) => {
+            if (response.result === 'success')
+              this.produk.products = response.data as Product[];
+          },
+          error: (err) => {
+            console.log("load products list failed: " + err);
+          },
+          complete: () => {
+            this.router.navigate(['/produk']);
+          }
+        })
+      }
+    }
+  ]
+
   constructor(
     private route: ActivatedRoute,
     private produk: Produk,
     private keranjang: Keranjang,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private router: Router,
+    private alertController: AlertController,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -106,5 +134,38 @@ export class ProdukDetailPage implements OnInit {
 
     // reset temporary stock counter
     this.stockToAdd = 0;
-    }
+  }
+
+  deleteProduct() {
+    this.produk.deleteProduct(this.product).subscribe(
+      (response) => {
+        if (response.result === 'success') {
+          this.productDeleted = true;
+          this.cdr.detectChanges();
+        }
+      }
+    )
+  }
+
+  async confirmDelete() {
+    const alert = await this.alertController.create({
+      header: 'Konfirmasi Hapus',
+      message: 'Hapus produk?',
+      buttons: [
+        {
+          text: 'Batal',
+          role: 'cancel'
+        },
+        {
+          text: 'Hapus',
+          role: 'confirm',
+          handler: () => {
+            this.deleteProduct();
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
 }
