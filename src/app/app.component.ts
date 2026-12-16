@@ -17,9 +17,15 @@ export class AppComponent {
 
   refreshSubscription!: Subscription;
 
-  constructor(private produk: Produk,
-    private cdr: ChangeDetectorRef) {
-    this.isDark = document.documentElement.classList.contains('ion-palette-dark');
+  constructor(private produk: Produk, private cdr: ChangeDetectorRef) {
+    const darkTheme = localStorage.getItem("themeDark") ?? "false";
+
+    this.isDark = darkTheme === "true";
+
+    if (this.isDark)
+      document.documentElement.classList.add('ion-palette-dark');
+    else
+      document.documentElement.classList.remove('ion-palette-dark');
   }
 
   ngOnInit() {
@@ -68,8 +74,14 @@ export class AppComponent {
 
   toggleTheme(event: any) {
     const isChecked = event.detail.checked;
-    document.documentElement.classList.toggle('ion-palette-dark', isChecked);
     this.isDark = isChecked;
+
+    if (this.isDark)
+      document.documentElement.classList.add('ion-palette-dark');
+    else
+      document.documentElement.classList.remove('ion-palette-dark');
+
+    localStorage.setItem("themeDark", String(isChecked));
   }
 
   ngOnDestroy() {
