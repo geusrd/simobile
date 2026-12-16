@@ -1,4 +1,5 @@
 import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 import { Produk } from './services/produk';
 import { Product } from './models/product';
 import { Category } from './models/category';
@@ -17,7 +18,7 @@ export class AppComponent {
 
   refreshSubscription!: Subscription;
 
-  constructor(private produk: Produk, private cdr: ChangeDetectorRef) {
+  constructor(private produk: Produk, private cdr: ChangeDetectorRef, private router: Router) {
     const darkTheme = localStorage.getItem("themeDark") ?? "false";
 
     this.isDark = darkTheme === "true";
@@ -46,6 +47,14 @@ export class AppComponent {
         this.showSplash = false;
       }, 150);
     }, 400);
+  }
+
+  // no login exists yet: logout replays the splash screen and lands on home
+  logout() {
+    this.showSplash = true;
+    this.fadeSplash = false;
+    this.router.navigate(['/home']);
+    this.startSplashTimer();
   }
 
   loadData() {

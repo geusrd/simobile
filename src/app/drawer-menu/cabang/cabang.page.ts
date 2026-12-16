@@ -45,7 +45,7 @@ export class CabangPage implements OnInit {
     this.map = L.map('map').setView([this.branches[0].lat, this.branches[0].lon], 13);
 
     const tiles = L.tileLayer(
-      'http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+      'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
       { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }
     );
     tiles.on('tileerror', () => {

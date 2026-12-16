@@ -1,7 +1,16 @@
 <?php
 require "./connection.php";
 
-extract($_POST);
+$id = $_POST['id'] ?? null;
+$name = $_POST['name'] ?? null;
+$url = $_POST['url'] ?? null;
+$net = $_POST['net'] ?? null;
+$desc = $_POST['desc'] ?? null;
+$cat = $_POST['cat'] ?? null;
+$brand = $_POST['brand'] ?? null;
+$stock = $_POST['stock'] ?? null;
+$buyPrice = $_POST['buyPrice'] ?? null;
+$sellPrice = $_POST['sellPrice'] ?? null;
 
 $arr = array();
 

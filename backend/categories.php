@@ -26,8 +26,11 @@ while($row=$result->fetch_assoc()) {
     $data[]=$row;
 }
 
-// return data as JSON
-echo json_encode($data);
+// return data as JSON, same {result, data} shape as the other endpoints
+echo json_encode([
+    "result" => "success",
+    "data" => $data
+]);
 
 //close connection
 $conn->close();

@@ -85,6 +85,11 @@ export class ProdukFormPage implements OnInit {
 
       if (!Number.isNaN(this.id) && this.id !== -1) {
         this.product = this.produk.searchProductByID(this.id);
+        // product list not loaded yet (e.g. page opened directly): go back instead of crashing
+        if (!this.product) {
+          this.router.navigate(['/produk']);
+          return;
+        }
 
         this.newCategory = this.produk.getCategoryName(this.product.category);
         this.newName = this.product.name;
@@ -200,7 +205,7 @@ export class ProdukFormPage implements OnInit {
         (response: any) => {
           if (response.result === 'success') {
             if (this.imageType == 'Camera') {
-              this.uploadImage(this.id);
+              this.uploadImage(newProduct);
             } else this.finishSave();
           } else {
             console.log(response.message)
@@ -212,8 +217,10 @@ export class ProdukFormPage implements OnInit {
         (response: any) => {
           if (response.result === 'success') {
             if (this.imageType == 'Camera') {
-              const id = Number(response.id);
-              this.uploadImage(id);
+              const product = { ...newProduct, id: Number(response.id) };
+              // add to local list so updateProduct can find the new product
+              this.produk.products.push(product);
+              this.uploadImage(product);
             } else this.finishSave();
           } else {
             console.log(response.message)
@@ -223,14 +230,15 @@ export class ProdukFormPage implements OnInit {
     }
   }
 
-  uploadImage(id: number) {
-    this.produk.uploadImage(id, this.newName, this.base64).subscribe(
+  uploadImage(saved: Product) {
+    this.produk.uploadImage(saved.id, this.newName, this.base64).subscribe(
       (response: any) => {
         if (response.result === 'success') {
           this.newURL = this.produk.getImageURL(response.url);
 
+          // use the values just saved, not the stale copy in the product list
           const product = {
-            ...this.produk.searchProductByID(id),
+            ...saved,
             url: this.newURL
           };
 

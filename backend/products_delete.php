@@ -1,7 +1,7 @@
 <?php
 require "./connection.php";
 
-extract($_POST);
+$id = $_POST['id'] ?? null;
 
 $arr = array();
 

@@ -36,7 +36,7 @@ export class Transaksi {
       }
       return {
         product: {
-          id: String(it.productid ?? it.product_id ?? ''),
+          id: String(it.productId ?? it.productid ?? it.product_id ?? ''),
           name: String(it.name ?? ''),
           brand: String(it.brand ?? ''),
           net: String(it.net ?? ''),

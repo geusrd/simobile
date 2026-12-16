@@ -1,10 +1,15 @@
 <?php
 require "./connection.php";
 
-extract($_POST);
-$stock = (int) ($stock ?? 0);
-$buyPrice = (int) ($buyPrice ?? 0);
-$sellPrice = (int) ($sellPrice ?? 0);
+$name = $_POST['name'] ?? null;
+$url = $_POST['url'] ?? null;
+$net = $_POST['net'] ?? null;
+$desc = $_POST['desc'] ?? null;
+$cat = $_POST['cat'] ?? null;
+$brand = $_POST['brand'] ?? null;
+$stock = (int) ($_POST['stock'] ?? 0);
+$buyPrice = (int) ($_POST['buyPrice'] ?? 0);
+$sellPrice = (int) ($_POST['sellPrice'] ?? 0);
 
 $sql = "INSERT INTO products (name, url, net, description, category, brand, stock, buyPrice, sellPrice)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";

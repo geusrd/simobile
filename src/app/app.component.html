@@ -60,10 +60,12 @@
         </ion-menu-toggle>
 
         <!--Logout-->
-        <ion-item routerLink="/logout" menuClose>
-          <ion-icon name="power" slot="start"></ion-icon>
-          <ion-label>Logout</ion-label>
-        </ion-item>
+        <ion-menu-toggle>
+          <ion-item button (click)="logout()">
+            <ion-icon name="power" slot="start"></ion-icon>
+            <ion-label>Logout</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
       </ion-list>
 
     </ion-content>

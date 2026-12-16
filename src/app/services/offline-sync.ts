@@ -101,9 +101,14 @@ export class OfflineSync {
         body.set('items', JSON.stringify(tx.items));
 
         try {
-          await this.http
+          const res = await this.http
             .post<ApiResult>(`${environment.apiUrl}transactions_add.php`, body.toString(), { headers })
             .toPromise();
+
+          // keep the transaction queued unless the server confirms it was saved
+          if (res?.result !== 'success') {
+            break;
+          }
 
           if (tx.id !== undefined) {
             await this.db.pendingTransactions.delete(tx.id);

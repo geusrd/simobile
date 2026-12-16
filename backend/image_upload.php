@@ -2,21 +2,26 @@
 header("Access-Control-Allow-Origin: *");
 
 // get base64 string
-$base64Image = $_POST['base64'];
+$base64Image = $_POST['base64'] ?? '';
 
 // remove data URI prefix (e.g., 'data:image/png;base64,')
-list($type, $base64Image) = explode(';', $base64Image);
-list(, $base64Image) = explode(',', $base64Image);
+$commaPos = strpos($base64Image, ',');
+if ($commaPos !== false) {
+    $base64Image = substr($base64Image, $commaPos + 1);
+}
 
 // decode base64 string to binary data
-$imageData = base64_decode($base64Image);
+$imageData = base64_decode($base64Image, true);
 
-// set a filename
-$words = preg_split('/\s+/', $_POST['name'], -1, PREG_SPLIT_NO_EMPTY);
-$filename = "";
+// letters, digits, _ and - only: blocks "../" paths escaping images/
+$filename = preg_replace('/[^A-Za-z0-9_-]/', '', $_POST['name'] ?? '');
 
-foreach($words as $word) {
-    $filename .= $word;
+if ($filename === '' || $imageData === false || getimagesizefromstring($imageData) === false) {
+    echo json_encode([
+        "result" => "error",
+        "message" => "foto tidak valid."
+    ]);
+    exit();
 }
 
 $filename .= '.png';

@@ -129,8 +129,16 @@ export class ProdukDetailPage implements OnInit {
   }
 
   saveStockToAdd(product: any) {
-    // find product, if exist add
-    this.produk.updateStock(product, this.stockToAdd);
+    const amount = this.stockToAdd;
+    // updateStock already raised product.stock locally; undo it if the server did not save
+    this.produk.updateStock(product, amount).subscribe({
+      next: (response) => {
+        if (response.result !== 'success') product.stock -= amount;
+      },
+      error: () => {
+        product.stock -= amount;
+      }
+    });
 
     // reset temporary stock counter
     this.stockToAdd = 0;

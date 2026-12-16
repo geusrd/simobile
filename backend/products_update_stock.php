@@ -1,7 +1,8 @@
 <?php
 require "./connection.php";
 
-extract($_POST);
+$id = $_POST['id'] ?? null;
+$stock = $_POST['stock'] ?? null;
 
 $arr = array();
 
