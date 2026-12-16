@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../services/transaksi';
 import { Transaction } from '../models/transaction';
 import { AnimationController } from '@ionic/angular';
+import { OfflineSync } from '../services/offline-sync';
 
 @Component({
   selector: 'app-transaksi',
@@ -19,6 +20,7 @@ export class TransaksiPage implements OnInit {
     private transaksi: Transaksi,
     private cdr: ChangeDetectorRef,
     private animationController: AnimationController,
+    private offlineSync: OfflineSync,
   ) { }
 
   ngOnInit() {
@@ -55,10 +57,30 @@ export class TransaksiPage implements OnInit {
     animation.play();
   }
 
-  refresh() {
+  async refresh() {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
+
+    if (navigator.onLine) {
+      await this.offlineSync.syncPendingTransactions();
+    }
+
+    const pending = await this.offlineSync.getPendingTransactions();
+    const pendingAsTransactions: Transaction[] = pending.map((p, idx) => ({
+      id: `PENDING-${p.id ?? idx + 1}`,
+      date: p.date,
+      total: p.total,
+      item: (p.rawItems || []).map(c => ({
+        product: {
+          ...c.product,
+          id: String(c.product?.id ?? ''),
+          profit: Number((c.product as any)?.profit ?? 0),
+        },
+        qty: c.qty,
+        subtotal: Number(c.product?.sellPrice || 0) * Number(c.qty || 0),
+      })),
+    }));
 
     this.transaksi.getHistory().subscribe({
       next: (data) => {
@@ -68,8 +90,14 @@ export class TransaksiPage implements OnInit {
         this.slideItem();
       },
       error: () => {
+        this.history = pendingAsTransactions;
         this.isLoading = false;
-        this.errorMessage = 'Gagal memuat riwayat transaksi dari server.';
+        //this.errorMessage = 'Gagal memuat riwayat transaksi dari server.';
+        if (pendingAsTransactions.length > 0) {
+          this.errorMessage = '';
+        } else {
+          this.errorMessage = 'Gagal memuat riwayat transaksi dari server.';
+        }
         this.cdr.detectChanges();
       }
     });

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ToastController, AlertController } from '@ionic/angular';
 import { Keranjang } from '../services/keranjang';
 import { Produk } from '../services/produk';
+import { OfflineSync } from '../services/offline-sync';
 
 @Component({
   selector: 'app-keranjang',
@@ -25,7 +26,8 @@ export class KeranjangPage implements OnInit {
     private toastController: ToastController,
     private alertController: AlertController,
     private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private offlineSync: OfflineSync,
   ) { }
 
   ngOnInit() { }
@@ -176,14 +178,21 @@ export class KeranjangPage implements OnInit {
   async confirmTransaction() {
     if (this.cartItems.length === 0 || this.isSubmitting) return;
 
-    if (!navigator.onLine) {
-      this.showToast('Checkout hanya dapat dilakukan saat online.', 'danger');
-      return;
+    // if (!navigator.onLine) {
+    //   this.showToast('Checkout hanya dapat dilakukan saat online.', 'danger');
+    //   return;
+    // }
+    let message = '';
+
+    if (navigator.onLine) {
+      message = 'Apakah Anda yakin untuk konfirmasi pesanan?';
+    } else {
+      message = 'Perangkat sedang offline. Transaksi akan disimpan ke IndexedDB dan disinkronkan saat online.';
     }
 
     const alert = await this.alertController.create({
       header: 'Konfirmasi Transaksi',
-      message: 'Apakah Anda yakin untuk konfirmasi pesanan?',
+      message,
       buttons: [
         { text: 'Tidak', role: 'cancel' },
         {
@@ -204,9 +213,20 @@ export class KeranjangPage implements OnInit {
   }
 
   //untuk proses checkout, kirim data ke server, hapus cart lokal kla sukses
-  private processCheckout() {
+  private async processCheckout() {
     this.isSubmitting = true;
     this.cdr.markForCheck();
+
+    if (!navigator.onLine) {
+      await this.offlineSync.saveOfflineTransaction(this.cartItems, this.totalPrice);
+      this.isSubmitting = false;
+      this.cartService.clearCart();
+      this.resetPage();
+      this.showToast('Transaksi disimpan offline dan akan disinkronkan saat online.', 'warning');
+      this.cdr.markForCheck();
+      this.router.navigate(['/transaksi']);
+      return;
+    }
 
     this.cartService.confirmTransaction().subscribe({
       next: (response) => {
@@ -224,11 +244,18 @@ export class KeranjangPage implements OnInit {
           this.cdr.markForCheck();
         }
       },
-      error: () => {
+      error: async () => {
         // jangan ngehapus cart kl error jaringan/server
+        // this.isSubmitting = false;
+        // this.showToast('Gagal terhubung ke server. Keranjang tetap tersimpan.', 'danger');
+        // this.cdr.markForCheck();
+        await this.offlineSync.saveOfflineTransaction(this.cartItems, this.totalPrice);
         this.isSubmitting = false;
-        this.showToast('Gagal terhubung ke server. Keranjang tetap tersimpan.', 'danger');
+        this.cartService.clearCart();
+        this.resetPage();
+        this.showToast('Koneksi gagal. Transaksi disimpan ke antrean offline.', 'warning');
         this.cdr.markForCheck();
+        this.router.navigate(['/transaksi']);
       }
     });
   }
