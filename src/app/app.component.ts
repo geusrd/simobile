@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Produk } from './services/produk';
 import { Product } from './models/product';
 import { Category } from './models/category';
@@ -11,23 +11,35 @@ import { interval, Subscription } from 'rxjs';
   standalone: false,
 })
 export class AppComponent {
-
+  showSplash: boolean = true;
+  fadeSplash: boolean = false;
   isDark: boolean = false;
 
   refreshSubscription!: Subscription;
 
-  constructor(private produk: Produk) {
+  constructor(private produk: Produk,
+    private cdr: ChangeDetectorRef) {
     this.isDark = document.documentElement.classList.contains('ion-palette-dark');
   }
 
   ngOnInit() {
     // load categories and data from first app open
     this.loadData();
-
     this.refreshSubscription = interval(60000).subscribe(async () => {
       console.log("reload data.");
       this.loadData();
     });
+    this.startSplashTimer();
+  }
+
+  startSplashTimer() {
+    setTimeout(() => {
+      this.fadeSplash = true;
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.showSplash = false;
+      }, 150);
+    }, 400);
   }
 
   loadData() {

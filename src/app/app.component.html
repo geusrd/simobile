@@ -1,3 +1,9 @@
+<div class="simobile-splash" *ngIf="showSplash" [class.fade-out]="fadeSplash">
+  <img src="assets/icon/256.png" alt="Logo SIMOBILE" class="splash-logo" />
+  <h1 class="splash-title">SIMOBILE</h1>
+  <p class="splash-subtitle">Kasir &amp; Manajemen Stok Toko</p>
+</div>
+
 <ion-app>
   <!--Drawer Menu, contentId bridge the outlet to main content-->
   <ion-menu auto-hide="true" contentId="main-content">
