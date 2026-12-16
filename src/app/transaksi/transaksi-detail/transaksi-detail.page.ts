@@ -1,7 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Transaksi } from '../../services/transaksi';
-import { Transaction } from '../../models/transaction';
+import { Transaction, TransactionItem } from '../../models/transaction';
+import { OfflineSync } from '../../services/offline-sync';
 
 @Component({
   selector: 'app-transaksi-detail',
@@ -19,7 +20,8 @@ export class TransaksiDetailPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private transaksi: Transaksi,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private offlineSync: OfflineSync,
   ) { }
 
   ngOnInit() {
@@ -37,6 +39,11 @@ export class TransaksiDetailPage implements OnInit {
     this.transaction = null;
     this.cdr.markForCheck();
 
+    if (id.startsWith('PENDING-')) {
+      this.loadPendingDetail(id);
+      return;
+    }
+
     this.transaksi.getTransactionDetail(id).subscribe({
       next: (data: any) => {
         this.isLoading = false;
@@ -48,10 +55,53 @@ export class TransaksiDetailPage implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.isLoading = false;
-        this.errorMessage = 'Gagal memuat detail transaksi dari server.';
-        this.cdr.detectChanges();
+        this.loadPendingDetail(id, true);
       }
+    });
+  }
+
+  loadPendingDetail(id: string, showServerErrorIfMissing: boolean = false) {
+    this.offlineSync.getPendingTransactions().then((pendingList) => {
+      const matched = pendingList.find((p, index) => {
+        const generatedId = `PENDING-${p.id ?? index + 1}`;
+        return generatedId === id || String(p.id) === id;
+      });
+
+      this.isLoading = false;
+
+      if (matched) {
+        const items: TransactionItem[] = (matched.rawItems || []).map((c: any) => {
+          const qty = Number(c.qty || 0);
+          const sellPrice = Number(c.product?.sellPrice || 0);
+          return {
+            product: {
+              ...c.product,
+              id: String(c.product?.id ?? ''),
+              profit: Number(c.product?.profit ?? 0),
+            },
+            qty,
+            subtotal: sellPrice * qty,
+          };
+        });
+
+        this.transaction = {
+          id: matched.id !== undefined ? `PENDING-${matched.id}` : id,
+          date: matched.date,
+          total: Number(matched.total || 0),
+          item: items,
+        };
+        this.errorMessage = '';
+      } else {
+        this.errorMessage = showServerErrorIfMissing
+          ? 'Gagal memuat detail transaksi dari server.'
+          : 'Detail transaksi offline tidak ditemukan.';
+      }
+
+      this.cdr.detectChanges();
+    }).catch(() => {
+      this.isLoading = false;
+      this.errorMessage = 'Gagal memuat detail transaksi dari server.';
+      this.cdr.detectChanges();
     });
   }
 

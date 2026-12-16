@@ -3,6 +3,7 @@ import { Produk } from '../services/produk';
 import { Keranjang } from '../services/keranjang';
 import { ChangeDetectorRef } from '@angular/core';
 import { AnimationController } from '@ionic/angular';
+import { OfflineSync } from '../services/offline-sync';
 
 @Component({
   selector: 'app-produk',
@@ -28,17 +29,30 @@ export class ProdukPage implements OnInit {
     private keranjang: Keranjang,
     private cdr: ChangeDetectorRef,
     private animationController: AnimationController,
+    private offlineSync: OfflineSync,
   ) { }
 
   ngOnInit() {
-    this.products = this.produk.getProducts();
+    //this.products = this.produk.getProducts();
     this.defaultImage = this.produk.defaultImage;
+    this.loadProductsWithCache();
+  }
+
+  loadProductsWithCache() {
+    this.offlineSync.getProducts().then((list) => {
+      if (list && list.length > 0) {
+        this.produk.products = list;
+      }
+      this.filter();
+      this.cdr.detectChanges();
+    });
   }
 
   // Refresh tiap halaman dibuka agar produk baru / edit stok langsung terlihat.
   ionViewWillEnter() {
-    this.filter();
-    this.cdr.detectChanges();
+    // this.filter();
+    // this.cdr.detectChanges();
+    this.loadProductsWithCache();
   }
 
   ionViewDidEnter() {

@@ -108,13 +108,20 @@ export class Transaksi {
       { headers }
     );
   }
-  
+
   //itung profit total saat ada transaksi
   getGrandProfit(transaction: Transaction): number {
     if (!transaction || !transaction.item) return 0;
     let grandProfit = 0;
     transaction.item.forEach(item => {
-      grandProfit += Number(item.product?.profit || 0) * Number(item.qty || 0);
+      const product: any = item.product || {};
+      const qty = Number(item.qty || 0);
+      const rawProfit = Number(product.profit ?? 0);
+      const computedProfit =
+        rawProfit !== 0
+          ? rawProfit
+          : (Number(product.sellPrice ?? 0) - Number(product.buyPrice ?? 0));
+      grandProfit += computedProfit * qty;
     });
     return grandProfit;
   }
