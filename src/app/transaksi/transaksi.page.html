@@ -1,3 +1,4 @@
+<!-- HEADER: tombol menu + judul halaman -->
 <ion-header [translucent]="true">
   <ion-toolbar color="light">
     <!--drawer set-->
@@ -27,6 +28,7 @@
   <div class="empty-state ion-padding ion-text-center" *ngIf="!isLoading && errorMessage">
     <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
     <p>{{ errorMessage }}</p>
+    <!-- Tombol coba lagi memanggil refresh() di .ts -->
     <ion-button size="small" (click)="refresh()">Coba Lagi</ion-button>
   </div>
 
@@ -38,6 +40,7 @@
 
   <!-- List item transaksi -->
   <ion-list *ngIf="!isLoading && !errorMessage && history.length > 0">
+    <!-- *ngFor tiap transaksi; klik membuka halaman detail sesuai id -->
     <ion-item class="slide" button detail="true" *ngFor="let trx of history"
       [routerLink]="['/transaksi/transaksi-detail', trx.id]">
       <ion-label>

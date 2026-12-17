@@ -10,15 +10,18 @@ import { CartItem } from '../models/cart-item';
 @Injectable({
   providedIn: 'root'
 })
+// Service transaksi: riwayat, detail, checkout, dan format tanggal
 export class Transaksi {
 
   private baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
 
+  // Samakan format data transaksi dari server ke model Transaction
   private mapRawTransaction(raw: any): Transaction {
     const rawItems = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.item) ? raw.item : []);
     const mappedItems: TransactionItem[] = rawItems.map((it: any) => {
+      // Format 1: item punya objek product lengkap
       if (it.product) {
         return {
           product: {
@@ -34,6 +37,7 @@ export class Transaksi {
           subtotal: Number(it.subtotal ?? 0)
         };
       }
+      // Format 2: data produk langsung di item (field datar)
       return {
         product: {
           id: String(it.productId ?? it.productid ?? it.product_id ?? ''),
@@ -116,6 +120,7 @@ export class Transaksi {
     transaction.item.forEach(item => {
       const product: any = item.product || {};
       const qty = Number(item.qty || 0);
+      // Pakai profit dari server, kalau 0 hitung jual - beli
       const rawProfit = Number(product.profit ?? 0);
       const computedProfit =
         rawProfit !== 0
@@ -138,6 +143,7 @@ export class Transaksi {
     return isNaN(d.getTime()) ? null : d;
   }
 
+  // Format tanggal jadi teks Indonesia zona WIB, mis. "17 Desember 2026, 10:00"
   formatDateWIB(dateStr: string): string {
     const d = this.parseDateWIB(dateStr);
     if (!d) return dateStr || '-';
@@ -155,6 +161,7 @@ export class Transaksi {
     return `${tanggal}, ${jam}`;
   }
 
+  // Kunci tanggal YYYY-MM-DD (WIB) untuk kelompokkan transaksi per hari
   getDateKeyWIB(dateInput: Date | string): string {
     const d = typeof dateInput === 'string' ? this.parseDateWIB(dateInput) : dateInput;
     if (!d || isNaN(d.getTime())) return '';

@@ -20,6 +20,7 @@
     </ion-toolbar>
   </ion-header>
 
+  <!-- Kartu detail, tampil jika produk ditemukan -->
   <ion-card *ngIf="product !== null">
     <div class="product-detail">
       <div class="image-container">
@@ -42,11 +43,13 @@
             <ion-label slot="end">{{ product.net }}</ion-label>
           </ion-item>
 
+          <!-- Status keranjang dari getCartQuantity() -->
           <p role="status">
             {{ getCartQuantity(product) > 0 ? getCartQuantity(product) + ' barang di keranjang' : 'Belum masuk
             keranjang' }}
           </p>
 
+          <!-- Badge stok berwarna; tombol mulai pilih jumlah (updateQuantity) -->
           <div class="row-flex">
             <ion-badge [color]="product.stock === 0 ? 'danger' : product.stock < 10 ? 'warning' : 'medium'">
               Stok: {{ getStock(product) }}
@@ -58,6 +61,7 @@
             </ion-button>
           </div>
 
+          <!-- Pemilih jumlah ke keranjang, muncul jika quantityToAdd > 0 -->
           <div *ngIf="quantityToAdd > 0">
             <p>Subtotal pilihan: {{ formatPrice(quantityToAdd * product.sellPrice) }}</p>
             <div class="num-up-down" role="group" aria-label="Jumlah yang akan ditambahkan">
@@ -83,6 +87,7 @@
                 <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
               </ion-button>
             </div>
+            <!-- addToCart() memasukkan jumlah pilihan ke keranjang -->
             <ion-button expand="block" color="tertiary" (click)="addToCart(product)">
               <ion-icon slot="start" name="cart" aria-hidden="true"></ion-icon>
               Masukkan ke Keranjang
@@ -91,6 +96,7 @@
 
           <hr>
 
+          <!-- Tabel informasi lengkap produk -->
           <ion-card>
             <ion-card-header>
               <ion-card-title>Informasi Produk</ion-card-title>
@@ -134,6 +140,7 @@
 
           <div class="row-flex">
             <div class="row-flex">
+              <!-- Edit membuka produk-form; Hapus memanggil confirmDelete() -->
               <ion-button [routerLink]="['/produk/produk-form', product.id]" color="tertiary">Edit Produk</ion-button>
               <ion-button color="tertiary" (click)="confirmDelete()">Hapus Produk</ion-button>
               <ion-alert [isOpen]="productDeleted" header="Hapus Produk" message="Produk berhasil dihapus."
@@ -141,6 +148,7 @@
             </div>
 
             <div class="row-flex">
+              <!-- Tambah stok: addStock(), updateStock(), lalu saveStockToAdd() -->
               <ion-button *ngIf="stockToAdd === 0" (click)="addStock()" color="tertiary">Tambah Stok</ion-button>
               <div class="num-up-down" *ngIf="stockToAdd > 0">
                 <ion-button *ngIf="stockToAdd > 10" fill="clear" size="large" (click)="updateStock(-10)">

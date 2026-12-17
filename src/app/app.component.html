@@ -1,3 +1,4 @@
+<!-- Splash screen saat app dibuka (showSplash diatur startSplashTimer) -->
 <div class="simobile-splash" *ngIf="showSplash" [class.fade-out]="fadeSplash">
   <img src="assets/icon/256.png" alt="Logo SIMOBILE" class="splash-logo" />
   <h1 class="splash-title">SIMOBILE</h1>
@@ -36,6 +37,7 @@
               <ion-item>
                 <ion-icon name="moon" slot="start"></ion-icon>
                 <ion-label>Dark Mode</ion-label>
+                <!-- Toggle tema, memanggil toggleTheme() -->
                 <ion-toggle [checked]="isDark" (ionChange)="toggleTheme($event)" slot="end">
                 </ion-toggle>
               </ion-item>
@@ -52,6 +54,7 @@
           </ion-item>
         </ion-menu-toggle>
 
+        <!--Cabang Toko-->
         <ion-menu-toggle>
           <ion-item routerLink="/cabang">
             <ion-icon name="location" slot="start"></ion-icon>
@@ -61,6 +64,7 @@
 
         <!--Logout-->
         <ion-menu-toggle>
+          <!-- Memanggil logout() di app.component.ts -->
           <ion-item button (click)="logout()">
             <ion-icon name="power" slot="start"></ion-icon>
             <ion-label>Logout</ion-label>

@@ -11,6 +11,7 @@ import { interval, Subscription } from 'rxjs';
   styleUrls: ['app.component.scss'],
   standalone: false,
 })
+// Komponen utama: splash screen, drawer menu, tema, dan muat data awal
 export class AppComponent {
   showSplash: boolean = true;
   fadeSplash: boolean = false;
@@ -19,6 +20,7 @@ export class AppComponent {
   refreshSubscription!: Subscription;
 
   constructor(private produk: Produk, private cdr: ChangeDetectorRef, private router: Router) {
+    // Terapkan tema gelap/terang yang tersimpan di localStorage
     const darkTheme = localStorage.getItem("themeDark") ?? "false";
 
     this.isDark = darkTheme === "true";
@@ -32,6 +34,7 @@ export class AppComponent {
   ngOnInit() {
     // load categories and data from first app open
     this.loadData();
+    // Muat ulang data dari server setiap 60 detik
     this.refreshSubscription = interval(60000).subscribe(async () => {
       console.log("reload data.");
       this.loadData();
@@ -39,6 +42,7 @@ export class AppComponent {
     this.startSplashTimer();
   }
 
+  // Tampilkan splash 1 detik, lalu fade-out dan sembunyikan
   startSplashTimer() {
     setTimeout(() => {
       this.fadeSplash = true;
@@ -46,7 +50,7 @@ export class AppComponent {
       setTimeout(() => {
         this.showSplash = false;
       }, 150);
-    }, 400);
+    }, 1000);
   }
 
   // no login exists yet: logout replays the splash screen and lands on home
@@ -57,6 +61,7 @@ export class AppComponent {
     this.startSplashTimer();
   }
 
+  // Ambil daftar kategori & produk dari API, simpan di service Produk
   loadData() {
     this.produk.loadCategories().subscribe({
       next: (response) => {
@@ -81,6 +86,7 @@ export class AppComponent {
     });
   }
 
+  // Dipanggil toggle Dark Mode; ganti tema dan simpan pilihannya
   toggleTheme(event: any) {
     const isChecked = event.detail.checked;
     this.isDark = isChecked;
@@ -93,6 +99,7 @@ export class AppComponent {
     localStorage.setItem("themeDark", String(isChecked));
   }
 
+  // Hentikan interval refresh agar tidak bocor memori
   ngOnDestroy() {
     this.refreshSubscription?.unsubscribe();
   }

@@ -1,4 +1,5 @@
 <?php
+// Endpoint POST: terima foto base64 + nama, simpan jadi file PNG
 header("Access-Control-Allow-Origin: *");
 
 // get base64 string
@@ -16,6 +17,7 @@ $imageData = base64_decode($base64Image, true);
 // letters, digits, _ and - only: blocks "../" paths escaping images/
 $filename = preg_replace('/[^A-Za-z0-9_-]/', '', $_POST['name'] ?? '');
 
+// Tolak jika nama kosong, base64 rusak, atau isinya bukan gambar
 if ($filename === '' || $imageData === false || getimagesizefromstring($imageData) === false) {
     echo json_encode([
         "result" => "error",
@@ -28,6 +30,7 @@ $filename .= '.png';
 
 // specify directory to save image
 $savePath = 'images/';
+// Tulis file; balas {result, url} agar URL disimpan ke produk
 if (file_put_contents($savePath . $filename, $imageData) !== false) {
     echo json_encode([
         "result" => "success",

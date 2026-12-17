@@ -1,3 +1,4 @@
+<!-- HEADER: tombol menu + judul halaman -->
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar color="light">
     <ion-buttons slot="start">
@@ -17,6 +18,7 @@
     <!-- HASIL PENCARIAN -->
     <div class="search-results-list" *ngIf="hasSearched">
       <ion-list lines="full" *ngIf="searchResults.length > 0">
+      <!-- Klik produk memanggil selectSearchResult(); nonaktif jika stok habis -->
         <ion-item button *ngFor="let product of searchResults" (click)="selectSearchResult(product)"
           [disabled]="(product.stock ?? product.stok) <= 0">
 
@@ -30,6 +32,7 @@
         </ion-item>
       </ion-list>
 
+      <!-- Pesan jika pencarian tidak menemukan produk -->
       <div class="no-result ion-padding ion-text-center" *ngIf="searchResults.length === 0">
         <p color="medium">Produk tidak tersedia</p>
       </div>
@@ -45,6 +48,7 @@
   <!-- DAFTAR ITEM KERANJANG -->
   <div class="cart-items-container" *ngIf="cartItems.length > 0">
     <ion-list lines="none">
+      <!-- *ngFor: satu baris untuk tiap item di cartItems -->
       <ion-item-sliding *ngFor="let item of cartItems">
         <ion-item class="cart-item-row" lines="none">
           <div class="cart-item-wrapper">
@@ -64,6 +68,7 @@
 
             <!-- KONTROL (+ / -) -->
             <div class="item-qty-control">
+              <!-- Tombol minus memanggil decreaseQty(), plus memanggil increaseQty() -->
               <ion-button fill="clear" size="small" color="success" (click)="decreaseQty(item)"
                 [disabled]="(item.qty || 1) <= 1">
                 <ion-icon name="remove-circle-outline" slot="icon-only"></ion-icon>
@@ -99,12 +104,14 @@
   </div>
 
   <div class="action-buttons ion-padding-horizontal ion-padding-bottom">
+    <!-- Tombol konfirmasi memanggil confirmTransaction() di .ts -->
     <ion-button expand="block" color="success" class="btn-konfirmasi"
       [disabled]="cartItems.length === 0 || isSubmitting" (click)="confirmTransaction()">
       <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
       {{ isSubmitting ? 'MEMPROSES...' : 'KONFIRMASI TRANSAKSI' }}
     </ion-button>
 
+    <!-- Tombol batal memanggil cancelTransaction() di .ts -->
     <ion-button expand="block" fill="outline" color="medium" class="btn-batal"
       [disabled]="cartItems.length === 0 || isSubmitting" (click)="cancelTransaction()">
       <ion-icon name="close-circle-outline" slot="start"></ion-icon>

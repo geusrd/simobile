@@ -10,6 +10,7 @@ import { OfflineSync } from '../services/offline-sync';
   styleUrls: ['./transaksi.page.scss'],
   standalone: false,
 })
+// Halaman riwayat transaksi (data server + transaksi offline tertunda)
 export class TransaksiPage implements OnInit {
 
   history: Transaction[] = [];
@@ -23,22 +24,27 @@ export class TransaksiPage implements OnInit {
     private offlineSync: OfflineSync,
   ) { }
 
+  // Muat riwayat saat halaman pertama dibuat
   ngOnInit() {
     this.refresh();
   }
 
+  // Muat ulang setiap kali tab Riwayat dibuka
   ionViewWillEnter() {
     this.refresh();
   }
 
+  // Jalankan animasi setelah halaman tampil
   ionViewDidEnter() {
     this.slideItem();
   }
 
+  // Format tanggal ISO ke zona waktu WIB
   formatDate(isoDate: string): string {
     return this.transaksi.formatDateWIB(isoDate);
   }
 
+  // Animasi slide-in untuk semua item dengan class .slide
   slideItem() {
     const items = document.querySelectorAll('.slide');
     const animation = this.animationController.create();
@@ -57,15 +63,18 @@ export class TransaksiPage implements OnInit {
     animation.play();
   }
 
+  // Ambil riwayat: sinkron offline dulu, lalu panggil API
   async refresh() {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
 
+    // Jika online, kirim dulu transaksi offline yang tertunda ke server
     if (navigator.onLine) {
       await this.offlineSync.syncPendingTransactions();
     }
 
+    // Ubah transaksi tertunda (IndexedDB) ke bentuk Transaction, id diberi awalan PENDING-
     const pending = await this.offlineSync.getPendingTransactions();
     const pendingAsTransactions: Transaction[] = pending.map((p, idx) => ({
       id: `PENDING-${p.id ?? idx + 1}`,
@@ -89,6 +98,7 @@ export class TransaksiPage implements OnInit {
         this.cdr.detectChanges();
         this.slideItem();
       },
+      // Gagal ke server: tampilkan transaksi offline sebagai cadangan
       error: () => {
         this.history = pendingAsTransactions;
         this.isLoading = false;

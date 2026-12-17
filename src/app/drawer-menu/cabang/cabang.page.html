@@ -8,12 +8,15 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Pesan error dari initializeMap() (offline / tile gagal) -->
   <ion-text color="warning" *ngIf="mapError">
     <p>{{ mapError }}</p>
   </ion-text>
 
+  <!-- Wadah peta Leaflet, disembunyikan jika ada error -->
   <div id="map" [style.display]="mapError ? 'none' : 'block'"></div>
 
+  <!-- Daftar cabang cadangan saat peta tidak bisa tampil -->
   <ion-list *ngIf="isOffline || mapError">
     <ion-list-header>
       <ion-label>Daftar Cabang</ion-label>

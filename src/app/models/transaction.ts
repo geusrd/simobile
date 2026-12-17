@@ -6,6 +6,7 @@ export interface TransactionProduct{
     net: string;
     buyPrice: number;
     sellPrice: number;
+    // profit = keuntungan per unit (jual - beli)
     profit: number;
 }
 
@@ -19,6 +20,7 @@ export interface TransactionItem {
 // struktur utama transaksi dalam Nested JSON
 export interface Transaction{
     id: string;
+    // date = waktu transaksi dari server (WIB)
     date: string;
     item: TransactionItem[];
     total: number;

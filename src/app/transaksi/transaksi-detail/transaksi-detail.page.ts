@@ -10,6 +10,7 @@ import { OfflineSync } from '../../services/offline-sync';
   styleUrls: ['./transaksi-detail.page.scss'],
   standalone: false,
 })
+// Halaman detail/struk satu transaksi (online atau offline)
 export class TransaksiDetailPage implements OnInit {
 
   idTransaksi: string = '';
@@ -25,6 +26,7 @@ export class TransaksiDetailPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    // Ambil id transaksi dari URL, lalu muat detailnya
     this.route.params.subscribe(params => {
       this.idTransaksi = params['id'] || '';
       if (this.idTransaksi) {
@@ -33,6 +35,7 @@ export class TransaksiDetailPage implements OnInit {
     });
   }
 
+  // Muat detail: id PENDING- dari IndexedDB, selain itu dari API
   loadDetail(id: string) {
     this.isLoading = true;
     this.errorMessage = '';
@@ -54,12 +57,14 @@ export class TransaksiDetailPage implements OnInit {
         }
         this.cdr.detectChanges();
       },
+      // Server gagal: coba cari di transaksi offline
       error: () => {
         this.loadPendingDetail(id, true);
       }
     });
   }
 
+  // Cari transaksi tertunda di IndexedDB lalu ubah ke bentuk Transaction
   loadPendingDetail(id: string, showServerErrorIfMissing: boolean = false) {
     this.offlineSync.getPendingTransactions().then((pendingList) => {
       const matched = pendingList.find((p, index) => {
@@ -70,6 +75,7 @@ export class TransaksiDetailPage implements OnInit {
       this.isLoading = false;
 
       if (matched) {
+        // Hitung ulang subtotal tiap item dari harga jual x qty
         const items: TransactionItem[] = (matched.rawItems || []).map((c: any) => {
           const qty = Number(c.qty || 0);
           const sellPrice = Number(c.product?.sellPrice || 0);
@@ -105,10 +111,12 @@ export class TransaksiDetailPage implements OnInit {
     });
   }
 
+  // Format tanggal ISO ke zona waktu WIB
   formatDate(isoDate: string): string {
     return this.transaksi.formatDateWIB(isoDate);
   }
 
+  // Total keuntungan transaksi, dihitung di service Transaksi
   getGrandProfit(t: Transaction): number {
     return this.transaksi.getGrandProfit(t);
   }

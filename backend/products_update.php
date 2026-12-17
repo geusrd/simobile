@@ -1,6 +1,8 @@
 <?php
 require "./connection.php";
+// Endpoint POST: ubah semua data produk dari form edit
 
+// Ambil data form yang dikirim aplikasi
 $id = $_POST['id'] ?? null;
 $name = $_POST['name'] ?? null;
 $url = $_POST['url'] ?? null;
@@ -14,6 +16,7 @@ $sellPrice = $_POST['sellPrice'] ?? null;
 
 $arr = array();
 
+// Validasi: id harus bilangan bulat
 if (filter_var($id ?? null, FILTER_VALIDATE_INT) === false) {
     $arr = [
         "result" => "error",
@@ -24,16 +27,19 @@ if (filter_var($id ?? null, FILTER_VALIDATE_INT) === false) {
     exit();
 }
 
+// Ubah angka ke int; kosong dianggap 0
 $id = (int) $id;
 $stock = (int) ($stock ?? 0);
 $buyPrice = (int) ($buyPrice ?? 0);
 $sellPrice = (int) ($sellPrice ?? 0);
 
+// UPDATE semua kolom produk sesuai id
 $sql = "UPDATE products SET name = ?, url = ?, net = ?, description = ?, category = ?,
 brand = ?, stock = ?, buyPrice = ?, sellPrice = ? WHERE id = ?;";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("ssssssiiii", $name, $url, $net, $desc, $cat, $brand, $stock, $buyPrice, $sellPrice, $id);
 
+// Berhasil: balas {result, id}; gagal: sertakan pesan error MySQL
 if ($stmt->execute()) {
     $arr = [
         "result" => "success",

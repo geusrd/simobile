@@ -10,6 +10,7 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
+// Halaman dashboard: ringkasan penjualan hari ini
 export class HomePage implements OnInit {
 
   storeName: string = 'Toko Makmur Jaya';
@@ -32,6 +33,7 @@ export class HomePage implements OnInit {
     private animationController: AnimationController
   ) { }
 
+  // Muat data dashboard saat halaman pertama dibuat
   ngOnInit() {
     this.loadDashboard();
   }
@@ -43,11 +45,13 @@ export class HomePage implements OnInit {
     this.loadDashboard();
   }
 
+  // Jalankan animasi setelah halaman tampil
   ionViewDidEnter() {
     this.zoomContainer();
     this.fadeText();
   }
 
+  // Animasi zoom-in untuk elemen ber-class .zoom
   zoomContainer() {
     const containerElements = document.querySelectorAll('.zoom');
     const animation = this.animationController.create();
@@ -66,6 +70,7 @@ export class HomePage implements OnInit {
     animation.play();
   }
 
+  // Animasi fade-in untuk teks ber-class .fade
   fadeText() {
     const textElements = document.querySelectorAll('.fade');
     const animation = this.animationController.create();
@@ -85,6 +90,7 @@ export class HomePage implements OnInit {
     animation.play();
   }
 
+  // Hitung ringkasan penjualan hari ini dari riwayat transaksi
   loadDashboard() {
     // Nama toko dari object user yang dipakai dipakai idx Page Profil).
     const activeUser = this.profilService.profiles?.[0];
@@ -107,6 +113,7 @@ export class HomePage implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
+    // Ambil semua transaksi dari server, lalu saring yang hari ini
     this.transaksiService.getHistory().subscribe({
       next: (allTransactions: Transaction[]) => {
         const list = Array.isArray(allTransactions) ? allTransactions : [];
@@ -115,6 +122,7 @@ export class HomePage implements OnInit {
         this.jumlahTransaksi = todayTrx.length;
         this.totalPenjualan = todayTrx.reduce((sum, t) => sum + Number(t.total || 0), 0);
 
+        // Jumlahkan qty & untung, sekaligus hitung qty per produk
         let qtyTotal = 0;
         let profitTotal = 0;
         const qtyByProduct = new Map<string, { name: string; qty: number }>();
@@ -137,6 +145,7 @@ export class HomePage implements OnInit {
         this.barangTerjual = qtyTotal;
         this.estimasiUntung = profitTotal;
 
+        // Cari produk dengan qty terjual terbanyak
         let topName = '-';
         let topQty = 0;
         let hasTop = false;
@@ -167,6 +176,7 @@ export class HomePage implements OnInit {
     });
   }
 
+  // Format angka jadi Rupiah, contoh: Rp. 10.000
   formatPrice(price: number) {
     return 'Rp. ' + (price ? Number(price).toLocaleString('id-ID') : '0');
   }

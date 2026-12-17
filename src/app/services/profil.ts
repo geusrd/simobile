@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 
+// Service data profil pengguna/toko (data dummy, belum dari server)
 export class Profil {
     profiles = [
         {
@@ -98,6 +99,7 @@ export class Profil {
         },
     ]
 
+    // Tambah profil baru, id diambil dari jumlah profil
     addprofile(p_url:string, p_userName:string, p_phoneNumber:string, p_email:string, p_storeName:string, p_storeAddress:string){
         this.profiles.push({
             id: this.profiles.length,
@@ -109,6 +111,7 @@ export class Profil {
             storeAddress: p_storeAddress,
         })
     }
+    // Edit profil yang userName-nya cocok
     editProfiles(p_url:string, p_userName:string, p_phoneNumber:string, p_email:string, p_storeName:string, p_storeAddress:string){
         for(let i=0; i<this.profiles.length;i++){
             if(this.profiles[i].userName == p_userName){

@@ -7,11 +7,13 @@ import * as L from 'leaflet';
   styleUrls: ['./cabang.page.scss'],
   standalone: false,
 })
+// Halaman peta lokasi cabang toko memakai Leaflet
 export class CabangPage implements OnInit {
   map: any;
   mapError = '';
   isOffline = false;
 
+  // Data cabang statis (koordinat untuk marker peta)
   branches = [
     {
       name: 'Cabang Pusat',
@@ -31,11 +33,14 @@ export class CabangPage implements OnInit {
 
   constructor() {}
 
+  // Buat peta saat halaman dibuka
   ngOnInit() {
     this.initializeMap();
   }
 
+  // Siapkan peta, tile Google Maps, dan marker tiap cabang
   initializeMap() {
+    // Offline: peta tidak bisa dimuat, tampilkan daftar cabang saja
     if (!navigator.onLine) {
       this.mapError = 'Peta tidak dapat dimuat saat offline.';
       this.isOffline = true;
@@ -48,6 +53,7 @@ export class CabangPage implements OnInit {
       'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
       { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }
     );
+    // Jika tile gagal dimuat, beralih ke daftar cabang
     tiles.on('tileerror', () => {
       this.mapError = 'Tile peta gagal dimuat. Berikut info cabang.';
       this.isOffline = true
@@ -61,6 +67,7 @@ export class CabangPage implements OnInit {
       popupAnchor: [0, -50],
     });
 
+    // Tambah marker + popup info untuk setiap cabang
     for (let b of this.branches) {
       let popupText = `<b>${b.name}</b><br>${b.address}<br>${b.hours}`;
       L.marker([b.lat, b.lon], { icon: markerIcon })
@@ -68,6 +75,7 @@ export class CabangPage implements OnInit {
         .bindPopup(popupText);
     }
 
+    // Hitung ulang ukuran peta setelah layout selesai dirender
     setTimeout(() => {
       if (this.map) {
         this.map.invalidateSize();

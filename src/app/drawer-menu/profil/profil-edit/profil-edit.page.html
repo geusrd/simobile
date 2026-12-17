@@ -27,6 +27,7 @@
         (error)="profilePhoto.src.endsWith('/assets/icon/user-default.png') || (profilePhoto.src = 'assets/icon/user-default.png')" alt="Avatar">
     </ion-avatar>
 
+    <!-- Memanggil changePhotoUrl() untuk ganti URL foto -->
     <ion-button fill="clear" size="small" (click)="changePhotoUrl()">
       <ion-icon slot="start" name="camera-outline"></ion-icon>
       Ubah Foto
@@ -88,6 +89,7 @@
 
   <!-- btn simpan -->
   <div class="action">
+    <!-- Memanggil submitEdit() untuk menyimpan perubahan -->
     <ion-button expand="block" (click)="submitEdit()">
       <ion-icon slot="start" name="save-outline"></ion-icon>
       Simpan

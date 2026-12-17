@@ -9,7 +9,9 @@ import { Profil } from '../../../services/profil';
   styleUrls: ['./profil-edit.page.scss'],
   standalone: false,
 })
+// Halaman form untuk mengubah data profil user dan toko
 export class ProfilEditPage implements OnInit {
+  // Nilai sementara form (terikat ngModel)
   new_url: string= '';
   new_phoneNum: string= '';
   new_email: string= '';
@@ -20,6 +22,7 @@ export class ProfilEditPage implements OnInit {
   profiles:any[]=[];
   constructor(private route: ActivatedRoute, private router: Router, private profilService: Profil, private alertController: AlertController) { }
 
+  // Ambil id dari URL, isi form dengan data profil saat ini
   ngOnInit() {
     this.profiles = this.profilService.profiles;
     this.route.params.subscribe(params => {
@@ -36,6 +39,7 @@ export class ProfilEditPage implements OnInit {
     });
   }
 
+  // Tampilkan alert input untuk mengganti URL foto profil
   async changePhotoUrl() {
     const alert = await this.alertController.create({
       header: 'Ubah URL Foto Profil',
@@ -65,6 +69,7 @@ export class ProfilEditPage implements OnInit {
     await alert.present();
   }
 
+  // Simpan perubahan lewat service, lalu kembali ke halaman profil
   submitEdit(){
     this.profilService.editProfiles(this.new_url,this.profiles[this.index].userName,this.new_phoneNum,this.new_email,this.new_sName,this.new_sAddress);
     this.router.navigate(['/profil']);

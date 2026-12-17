@@ -1,3 +1,4 @@
+<!-- Header halaman dengan tombol menu samping -->
 <ion-header [translucent]="true">
   <ion-toolbar>
     <!--drawer set-->
@@ -21,6 +22,7 @@
   <!--search bar-->
   <ion-list lines="full">
     <ion-item>
+      <!-- Ketik kata kunci, setiap keyup memanggil filter() -->
       <ion-input labelPlacement="floating" label="Cari Produk" [(ngModel)]="keyword" (keyup)="filter()"></ion-input>
     </ion-item>
   </ion-list>
@@ -34,9 +36,11 @@
 
   <!--product list-->
   <ion-grid id="unfurl">
+    <!-- chunkArray() membagi produk jadi baris berisi 2 kartu -->
     <ion-row *ngFor="let products2 of chunkArray(products, 2)">
       <ion-col size="6" *ngFor="let product of products2">
               
+        <!-- Kartu produk; klik gambar/nama membuka halaman detail -->
         <ion-card>
           <a class="card-nav" [routerLink]="['/produk/produk-detail', product.id]">
             <ion-img class="product-image" [src]="product.url == '' ? defaultImage : product.url" alt=""></ion-img>
@@ -51,12 +55,14 @@
               <ion-badge [color]="product.stock === 0 ? 'danger' : 'medium'">
                 Stok: {{ product.stock }}
               </ion-badge>
+              <!-- Tombol keranjang: selectProduct() membuka pemilih jumlah -->
               <ion-button size="small" color="tertiary" (click)="selectProduct(product)"
                 [disabled]="getAvailableQuantity(product) < 1"
                 [attr.aria-label]="'Pilih jumlah ' + product.name">
                 <ion-icon name="cart" slot="icon-only" aria-hidden="true"></ion-icon>
               </ion-button>
             </div>
+            <!-- Pemilih jumlah, muncul hanya untuk produk yang dipilih -->
             <div class="num-up-down ion-wrap" *ngIf="selectedProductId === product.id">
               <ion-button fill="clear" size="small" (click)="changeSelectedQuantity(product, -1)"
                 [disabled]="selectedQuantity === 1" aria-label="Kurangi jumlah">
@@ -71,11 +77,13 @@
                 aria-label="Batalkan pilihan">
                 <ion-icon name="trash-outline" slot="icon-only" aria-hidden="true"></ion-icon>
               </ion-button>
+              <!-- addToCart() memasukkan jumlah terpilih ke keranjang -->
               <ion-button size="small" color="tertiary" (click)="addToCart(product)"
                 [disabled]="selectedQuantity > getAvailableQuantity(product)">
                 Tambahkan
               </ion-button>
             </div>
+            <!-- Info jumlah produk yang sudah di keranjang (getQuantity) -->
             <p *ngIf="getQuantity(product) > 0">{{ getQuantity(product) }} di keranjang</p>
           </ion-card-content>
         </ion-card>

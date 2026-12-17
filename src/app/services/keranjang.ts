@@ -7,6 +7,7 @@ import { ApiResult } from '../models/api-response';
 @Injectable({
   providedIn: 'root'
 })
+// Service keranjang belanja kasir, disimpan di localStorage
 export class Keranjang {
 
   private readonly STORAGE_KEY = 'simobile_cart';
@@ -28,14 +29,17 @@ export class Keranjang {
     }
   }
 
+  // Simpan isi keranjang ke localStorage setiap ada perubahan
   private saveCart() {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.cartItems));
   }
 
+  // Ambil harga jual, dukung nama field Inggris atau Indonesia
   getProductPrice(product: any): number {
     return Number(product.sellPrice ?? product.hargaJual ?? 0);
   }
 
+  // Ambil stok produk, dukung nama field Inggris atau Indonesia
   getProductStock(product: any): number {
     return Number(product.stock ?? product.stok ?? 0);
   }
@@ -44,6 +48,7 @@ export class Keranjang {
     return this.cartItems;
   }
 
+  // Tambah produk ke keranjang, cek stok dulu sebelum ditambah
   addToCart(product: any, qty: number = 1): { success: boolean; message?: string } {
     const availableStock = this.getProductStock(product);
     if (availableStock <= 0) {
@@ -58,6 +63,7 @@ export class Keranjang {
       return { success: false, message: 'Jumlah melebihi stok tersedia' };
     }
 
+    // Produk sudah ada: tambah qty, kalau belum: buat item baru
     if (existingItem) {
       existingItem.qty += qty;
       existingItem.subtotal = existingItem.qty * price;
@@ -73,6 +79,7 @@ export class Keranjang {
     return { success: true };
   }
 
+  // Ubah qty item (+1/-1), dibatasi stok dan minimal 1
   updateQuantity(productId: any, delta: number): { success: boolean; message?: string } {
     const item = this.cartItems.find(i => Number(i.product.id) === Number(productId));
     if (!item) return { success: false, message: 'Item tidak ditemukan' };
@@ -95,6 +102,7 @@ export class Keranjang {
     return { success: true };
   }
 
+  // Hapus satu produk dari keranjang berdasarkan id
   removeFromCart(productId: any) {
     const index = this.cartItems.findIndex(item => Number(item.product.id) === Number(productId));
     if (index !== -1) {
@@ -103,11 +111,13 @@ export class Keranjang {
     }
   }
 
+  // Kosongkan keranjang, dipanggil setelah transaksi berhasil
   clearCart() {
     this.cartItems.length = 0;
     localStorage.removeItem(this.STORAGE_KEY);
   }
 
+  // Jumlahkan semua subtotal untuk total bayar
   getTotalPrice(): number {
     return this.cartItems.reduce((sum, item) => sum + (item.subtotal || 0), 0);
   }

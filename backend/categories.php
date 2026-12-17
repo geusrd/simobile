@@ -1,4 +1,5 @@
 <?php
+// Endpoint GET: kirim daftar semua kategori produk ke aplikasi
 
 // connect to database
 require "./connection.php";
@@ -7,6 +8,7 @@ require "./connection.php";
 $sqli="SELECT * FROM categories ORDER BY id";
 $result=$conn->query($sqli);
 
+// Query gagal: balas error 500 dalam format JSON
 if(!$result) {
     http_response_code(500);
     echo json_encode([

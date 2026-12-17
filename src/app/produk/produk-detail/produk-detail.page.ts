@@ -13,6 +13,7 @@ import { ChangeDetectorRef } from '@angular/core';
   styleUrls: ['./produk-detail.page.scss'],
   standalone: false,
 })
+// Halaman detail produk: info, tambah ke keranjang, tambah stok, hapus
 export class ProdukDetailPage implements OnInit {
 
   id: number = -1;
@@ -24,6 +25,7 @@ export class ProdukDetailPage implements OnInit {
   quantityToAdd = 0;
 
   productDeleted: boolean = false;
+  // Tombol OK pada alert sukses hapus: muat ulang produk lalu kembali
   alertButtons = [
     {
       text: 'OK',
@@ -55,6 +57,7 @@ export class ProdukDetailPage implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
+  // Ambil id dari URL lalu cari produknya di daftar lokal
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = Number(params['id']);
@@ -66,10 +69,12 @@ export class ProdukDetailPage implements OnInit {
     this.defaultImage = this.produk.defaultImage;
   }
 
+  // Ubah id kategori menjadi nama kategori
   getCategoryName(id: string): string {
     return this.produk.getCategoryName(id);
   }
 
+  // Keuntungan per barang = harga jual - harga beli
   getProfit(product: any): number {
     return product.sellPrice - product.buyPrice;
   }
@@ -78,15 +83,18 @@ export class ProdukDetailPage implements OnInit {
     return 'Rp. ' + (price ? price.toLocaleString('id-ID') : '0');
   }
 
+  // Jumlah produk ini yang sudah ada di keranjang
   getCartQuantity(product: any): number {
     const index = this.keranjang.cartItems.findIndex(i => i.product.id === product.id);
     return this.keranjang.cartItems[index]?.qty || 0;
   }
 
+  // Sisa stok yang masih bisa dimasukkan ke keranjang
   getAvailableQuantity(product: any): number {
     return this.getStock(product) - this.getCartQuantity(product);
   }
 
+  // Ubah jumlah pilihan, tidak boleh melebihi sisa stok
   updateQuantity(product: any, amount: number) {
     const newQuantity = this.quantityToAdd + amount;
     const availableQuantity = this.getAvailableQuantity(product);
@@ -96,6 +104,7 @@ export class ProdukDetailPage implements OnInit {
     }
   }
 
+  // Masukkan ke keranjang lalu tampilkan toast sukses/gagal
   async addToCart(product: any) {
     const quantity = this.quantityToAdd;
     if (quantity < 1) return;
@@ -114,20 +123,24 @@ export class ProdukDetailPage implements OnInit {
     await toast.present();
   }
 
+  // Ambil stok terbaru dari daftar produk di service
   getStock(product: any): number {
     return this.produk.searchProductByID(product.id).stock;
   }
 
+  // Mulai mode tambah stok dengan nilai awal 1
   addStock() {
     this.stockToAdd = 1;
   }
 
+  // Ubah jumlah stok tambahan, minimal 0
   updateStock(amount: number) {
     let newStock = this.stockToAdd + amount;
     if (newStock < 0) this.stockToAdd = 0;
     else this.stockToAdd = newStock;
   }
 
+  // Kirim tambahan stok ke server lewat endpoint
   saveStockToAdd(product: any) {
     const amount = this.stockToAdd;
     // updateStock already raised product.stock locally; undo it if the server did not save
@@ -144,6 +157,7 @@ export class ProdukDetailPage implements OnInit {
     this.stockToAdd = 0;
   }
 
+  // Hapus produk di server; jika sukses tampilkan alert
   deleteProduct() {
     this.produk.deleteProduct(this.product).subscribe(
       (response) => {
@@ -155,6 +169,7 @@ export class ProdukDetailPage implements OnInit {
     )
   }
 
+  // Tampilkan dialog konfirmasi sebelum menghapus
   async confirmDelete() {
     const alert = await this.alertController.create({
       header: 'Konfirmasi Hapus',

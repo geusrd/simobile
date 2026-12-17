@@ -37,6 +37,7 @@
       <strong>Daftar Barang</strong>
     </div>
 
+    <!-- *ngFor: satu baris per barang dalam transaksi -->
     <ion-item *ngFor="let item of transaction.item">
       <ion-label>
         <h3>{{ item.product.name }} ({{ item.product.net }})</h3>
@@ -58,6 +59,7 @@
   <!-- Total Profit -->
   <div class="price-total" *ngIf="!isLoading && transaction">
     <div class="total-label">Estimasi Keuntungan</div>
+    <!-- Keuntungan dihitung lewat getGrandProfit() di .ts -->
     <div class="total-price">Rp. {{ getGrandProfit(transaction) | number }}</div>
   </div>
 

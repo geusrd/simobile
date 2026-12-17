@@ -11,6 +11,7 @@ import { ChangeDetectorRef } from '@angular/core';
   styleUrls: ['./produk-form.page.scss'],
   standalone: false,
 })
+// Halaman form untuk tambah produk baru atau edit produk
 export class ProdukFormPage implements OnInit {
 
   id: number = -1;
@@ -22,6 +23,7 @@ export class ProdukFormPage implements OnInit {
 
   isAdd: boolean = false;
 
+  // Nilai-nilai input form (terhubung lewat ngModel)
   newCategory: string = "";
   newName: string = "";
   newURL: string = this.defaultImage;
@@ -32,6 +34,7 @@ export class ProdukFormPage implements OnInit {
   newBuyPrice: string = "";
   newSellPrice: string = "";
 
+  // Gambar hasil kamera (base64) dan sumber gambar: URL/Camera
   base64: any;
   imageType: string = "URL";
 
@@ -48,6 +51,7 @@ export class ProdukFormPage implements OnInit {
   sellPriceValid: boolean = true;
 
   productSaved: boolean = false;
+  // Tombol OK alert sukses: muat ulang produk lalu kembali ke daftar
   alertButtons = [
     {
       text: 'OK',
@@ -77,6 +81,7 @@ export class ProdukFormPage implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
+  // Baca id dari URL: tidak ada id = tambah, ada id = edit
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = Number(params['id']);
@@ -91,6 +96,7 @@ export class ProdukFormPage implements OnInit {
           return;
         }
 
+        // Isi form dengan data produk yang akan diedit
         this.newCategory = this.produk.getCategoryName(this.product.category);
         this.newName = this.product.name;
         this.newURL = this.product.url || this.defaultImage;
@@ -109,6 +115,7 @@ export class ProdukFormPage implements OnInit {
     this.defaultImage = this.produk.defaultImage;
   }
 
+  // Ambil foto dari kamera, simpan sebagai base64 untuk preview
   async captureImage() {
     const image = await Camera.getPhoto({
       quality: 50,
@@ -121,6 +128,7 @@ export class ProdukFormPage implements OnInit {
     this.cdr.detectChanges();
   }
 
+  // Format angka ke Rupiah
   formatPrice(price: number) {
     return 'Rp. ' + (price ? price.toLocaleString('id-ID') : '0');
   }
@@ -129,6 +137,7 @@ export class ProdukFormPage implements OnInit {
     return product.sellPrice - product.buyPrice;
   }
 
+  // Validasi input: wajib diisi dan harus angka (regex)
   checkValid() {
     if (this.newCategory == '') this.categoryFilled = false;
     else this.categoryFilled = true;
@@ -155,6 +164,7 @@ export class ProdukFormPage implements OnInit {
     else this.sellPriceValid = false;
   }
 
+  // Pesan peringatan sesuai jenis field: stock, buy, atau sell
   getWarningMessage(type: string): string {
     if (type == 'stock') {
       if (!this.stockFilled) return "Stok produk harus diisi minimal 0!";
@@ -170,14 +180,17 @@ export class ProdukFormPage implements OnInit {
     return "";
   }
 
+  // Hitung keuntungan hanya jika kedua harga valid
   calculateProfit() {
     if ((this.buyPriceFilled && this.buyPriceValid) && (this.sellPriceFilled && this.sellPriceValid))
       this.profit = Number(this.newSellPrice) - Number(this.newBuyPrice);
   }
 
+  // Validasi, susun objek Product, lalu kirim ke server
   saveData() {
     this.checkValid();
 
+    // Berhenti jika ada field yang tidak valid
     if (!this.categoryFilled || !this.nameFilled || !this.stockFilled || !this.buyPriceFilled || !this.sellPriceFilled ||
       !this.stockValid || !this.buyPriceValid || !this.sellPriceValid
     ) return;
@@ -213,6 +226,7 @@ export class ProdukFormPage implements OnInit {
         }
       );
     } else {
+      // Mode tambah: kirim produk baru ke server
       this.produk.addProduct(newProduct).subscribe(
         (response: any) => {
           if (response.result === 'success') {
@@ -230,6 +244,7 @@ export class ProdukFormPage implements OnInit {
     }
   }
 
+  // Upload foto ke server, lalu simpan URL gambarnya ke produk
   uploadImage(saved: Product) {
     this.produk.uploadImage(saved.id, this.newName, this.base64).subscribe(
       (response: any) => {
@@ -259,12 +274,14 @@ export class ProdukFormPage implements OnInit {
     )
   }
 
+  // Tampilkan alert sukses lalu kosongkan form
   finishSave() {
     this.productSaved = true;
     this.cdr.detectChanges();
     this.clearData();
   }
 
+  // Reset semua input dan status peringatan ke awal
   clearData() {
     this.newCategory = "";
     this.newName = "";

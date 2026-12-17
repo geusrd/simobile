@@ -12,8 +12,10 @@ import { OfflineSync } from '../services/offline-sync';
   standalone: false
 })
 
+// Halaman keranjang: cari produk, atur jumlah, lalu checkout
 export class KeranjangPage implements OnInit {
 
+  // State pencarian & status proses checkout
   searchKeyword: string = '';
   searchResults: any[] = [];
   hasSearched: boolean = false;
@@ -30,6 +32,7 @@ export class KeranjangPage implements OnInit {
     private offlineSync: OfflineSync,
   ) { }
 
+  // Kosong: inisialisasi dilakukan di ionViewWillEnter
   ngOnInit() { }
 
   // Binding reaktif - live search template selalu membaca referensi live dari Keranjang.
@@ -72,6 +75,7 @@ export class KeranjangPage implements OnInit {
     });
   }
 
+  // Dipanggil setelah halaman tampil, pastikan pencarian bersih lagi
   ionViewDidEnter() {
     this.resetPage();
     this.cdr.detectChanges();
@@ -84,15 +88,18 @@ export class KeranjangPage implements OnInit {
     this.hasSearched = false;
   }
 
+  // Total harga semua item, dihitung oleh service Keranjang
   get totalPrice() {
     return this.cartService.getTotalPrice();
   }
 
+  // Ubah angka jadi format Rupiah, contoh: Rp 10.000
   formatPrice(price: number): string {
     if (!price && price !== 0) return 'Rp 0';
     return 'Rp ' + Number(price).toLocaleString('id-ID');
   }
 
+  // Live search: dipanggil tiap user mengetik di searchbar
   onSearchChange() {
     const keyword = this.searchKeyword.trim();
     if (keyword === '') {
@@ -104,6 +111,7 @@ export class KeranjangPage implements OnInit {
     }
   }
 
+  // Tambah produk hasil pencarian ke keranjang (cek stok dulu)
   selectSearchResult(product: any) {
     const stock = this.cartService.getProductStock(product);
     if (stock <= 0) {
@@ -131,6 +139,7 @@ export class KeranjangPage implements OnInit {
     return found?.qty || 0;
   }
 
+  // Tambah qty +1, ditolak service jika melebihi stok
   increaseQty(item: any) {
     const result = this.cartService.updateQuantity(item.product.id, 1);
     if (!result.success) {
@@ -138,15 +147,18 @@ export class KeranjangPage implements OnInit {
     }
   }
 
+  // Kurangi qty -1, minimal tetap 1
   decreaseQty(item: any) {
     if (item.qty <= 1) return;
     this.cartService.updateQuantity(item.product.id, -1);
   }
 
+  // Hapus satu produk dari keranjang
   removeItem(productId: any) {
     this.cartService.removeFromCart(productId);
   }
 
+  // Tampilkan alert konfirmasi, jika "Ya" keranjang dikosongkan
   async cancelTransaction() {
     if (this.cartItems.length === 0 || this.isSubmitting) return;
 
@@ -175,6 +187,7 @@ export class KeranjangPage implements OnInit {
     await alert.present();
   }
 
+  // Tampilkan alert konfirmasi sebelum checkout (pesan beda saat offline)
   async confirmTransaction() {
     if (this.cartItems.length === 0 || this.isSubmitting) return;
 
@@ -217,6 +230,7 @@ export class KeranjangPage implements OnInit {
     this.isSubmitting = true;
     this.cdr.markForCheck();
 
+    // Offline: simpan transaksi ke IndexedDB, sinkron nanti saat online
     if (!navigator.onLine) {
       await this.offlineSync.saveOfflineTransaction(this.cartItems, this.totalPrice);
       this.isSubmitting = false;
@@ -228,6 +242,7 @@ export class KeranjangPage implements OnInit {
       return;
     }
 
+    // Online: kirim transaksi ke server lewat endpoint API
     this.cartService.confirmTransaction().subscribe({
       next: (response) => {
         this.isSubmitting = false;
@@ -260,6 +275,7 @@ export class KeranjangPage implements OnInit {
     });
   }
 
+  // Helper untuk menampilkan pesan singkat (toast) di bawah layar
   private async showToast(message: string, color: string = 'dark') {
     const toast = await this.toastController.create({
       message: message,
